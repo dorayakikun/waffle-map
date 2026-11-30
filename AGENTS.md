@@ -31,6 +31,7 @@ npm run test:property      # Run property-based tests (fast-check)
 npm run test:mutation      # Run in-memory Oxc mutation tests (cached)
 npm run test:mutation:diff # Run diff-driven mutation tests (--since origin/main)
 npm run test:e2e           # Run E2E tests (Playwright)
+npm run bench:mesh          # Benchmark mesh grid generation and drawing
 npm run typecheck          # TypeScript type checking
 npm run lint               # Lint with Biome
 npm run lint:fix           # Fix linting issues
@@ -145,6 +146,7 @@ npm test -- --run          # Single run
 npm run test:coverage      # With coverage
 npm run test:property      # Property-based tests
 npm run test:mutation:diff # Diff-driven mutation tests
+npm run bench:mesh          # Mesh grid generation and draw benchmark
 ```
 
 ### E2E Tests

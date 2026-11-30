@@ -35,8 +35,14 @@ test.describe("Mesh Grid Toggle", () => {
     await waffleMap.toggleMeshGrid();
     await waffleMap.page.waitForTimeout(500);
 
+    const canvas = waffleMap.getMeshGridCanvas();
+    if ((await canvas.count()) > 0) {
+      await expect(canvas).toHaveAttribute("data-cell-count", "441");
+      await expect(canvas).toHaveAttribute("data-show-labels", "true");
+      return;
+    }
+
     const meshes = waffleMap.getMeshRectangles();
-    const count = await meshes.count();
-    expect(count).toBeGreaterThan(0);
+    expect(await meshes.count()).toBeGreaterThan(0);
   });
 });

@@ -24,6 +24,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "vitest run && npm run test:e2e",
+    "bench:mesh": "vitest run src/domain/__tests__/meshGrid.bench.test.ts",
     "typecheck": "tsc -p . --noEmit"
   },
   "author": "dorayakikun <github@dorayakikun.com>",

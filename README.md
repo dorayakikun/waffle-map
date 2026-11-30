@@ -48,7 +48,7 @@ Shared mesh URLs automatically serve dynamically generated `1200×630` Open Grap
 
 - **Coordinate & Mesh Scale Inspection**: Right-click anywhere on the map to inspect the coordinates and all mesh code scales (1–6) in a popup, with one-click clipboard copy
 - **Mesh Code Rendering**: Enter multiple mesh codes to render labeled mesh rectangles on the map and view copyable mesh detail cards
-- **Grid Overlays**: Toggle Tile Grid and Mesh Grid overlays independently
+- **Grid Overlays**: Toggle Tile Grid and Mesh Grid overlays independently. The mesh grid is drawn on one canvas (441 cells at radius 10). Set `localStorage["waffle-map:mesh-grid-renderer"]="svg"` and reload to restore the previous per-cell SVG rectangles.
 - **Markers**: Place markers by `lat,lng` input (supports Enter to add), remove individual markers, or clear all
 - **Coordinate System**: Switch between geodetic datums (`Tokyo` / `WGS84`) and units (`millisec` / `degree`)
 - **Modern Workspace UI**: Collapsible sidebar (340px), Light / Dark mode toggle (with dark-styled map tiles), and floating status HUD
@@ -128,6 +128,7 @@ $ npm run test:mutation:diff  # Run diff-driven mutation tests (--since origin/m
 $ npm run test:e2e            # Run Playwright E2E tests
 $ npm run test:e2e:ui         # Run Playwright E2E tests with UI
 $ npm run test:all            # Run unit and E2E tests
+$ npm run bench:mesh          # Benchmark mesh grid generation and drawing
 
 # Code Quality
 $ npm run lint                # Lint code with Biome
