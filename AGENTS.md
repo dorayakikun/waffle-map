@@ -57,7 +57,7 @@ src/
 │   ├── markerlayer/      # Marker layer on map
 │   ├── meshcodeinput/    # Mesh code & separator input
 │   ├── meshdetails/      # Copyable mesh detail cards
-│   ├── meshlayer/        # Interactive mesh grid layer
+│   ├── meshlayer/        # Canvas mesh grid layer (single Leaflet layer)
 │   ├── meshtoggle/       # Mesh grid visibility toggle
 │   ├── tileToggle/       # Tile grid visibility toggle
 │   └── userinputmeshlayer/ # User-entered mesh code layer
