@@ -31,12 +31,16 @@ test.describe("Mesh Grid Toggle", () => {
     );
   });
 
-  test("should display mesh rectangles when enabled", async ({ waffleMap }) => {
+  test("should display mesh grid when enabled", async ({ waffleMap }) => {
     await waffleMap.toggleMeshGrid();
-    await waffleMap.page.waitForTimeout(500);
+    const grid = waffleMap.getMeshGrid();
+    await expect(grid).toHaveCount(1);
+    expect(Number(await grid.getAttribute("data-cells"))).toBeGreaterThan(0);
+  });
 
-    const meshes = waffleMap.getMeshRectangles();
-    const count = await meshes.count();
-    expect(count).toBeGreaterThan(0);
+  test("should remove mesh grid when disabled", async ({ waffleMap }) => {
+    await waffleMap.toggleMeshGrid();
+    await waffleMap.toggleMeshGrid();
+    await expect(waffleMap.getMeshGrid()).toHaveCount(0);
   });
 });

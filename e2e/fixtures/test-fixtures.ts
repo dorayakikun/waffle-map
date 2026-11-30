@@ -107,6 +107,10 @@ export class WaffleMapPage {
     return this.page.locator(".leaflet-marker-icon");
   }
 
+  getMeshGrid(): Locator {
+    return this.page.locator("canvas.waffle-mesh-grid");
+  }
+
   getMeshRectangles(): Locator {
     return this.page.locator(".leaflet-interactive[stroke]");
   }
