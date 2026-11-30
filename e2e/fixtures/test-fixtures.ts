@@ -108,7 +108,7 @@ export class WaffleMapPage {
   }
 
   getMeshRectangles(): Locator {
-    return this.page.locator("path.leaflet-interactive, canvas.leaflet-mesh-grid-layer");
+    return this.page.locator("path.leaflet-interactive");
   }
 
   getMeshGridCanvas(): Locator {

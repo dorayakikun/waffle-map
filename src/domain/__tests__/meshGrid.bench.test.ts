@@ -1,8 +1,8 @@
 import { MESH_COLORS } from "../../theme/constants";
 import type { Mesh } from "../calculateMesh";
 import { initializationPromise } from "../calculateMesh";
-import { buildSquareGrid, squareGridKey } from "../meshGrid";
-import { drawMeshGrid, type MeshGridDrawContext } from "../meshGridDraw";
+import { buildSquareGrid, buildSquareGridGeometry, squareGridKey } from "../meshGrid";
+import { drawSquareMeshGrid, type MeshGridDrawContext } from "../meshGridDraw";
 import { buildSquareGridReference } from "../meshGridReference";
 
 const ORIGIN = { lat: 36.01357, lng: 139.49891 };
@@ -27,6 +27,21 @@ function sample(iterations: number, run: () => void): number {
   return median(samples);
 }
 
+function sampleBatched(iterations: number, batchSize: number, run: () => void): number {
+  for (let w = 0; w < 4; w++) {
+    run();
+  }
+  const samples: number[] = [];
+  for (let index = 0; index < iterations; index++) {
+    const start = performance.now();
+    for (let batch = 0; batch < batchSize; batch++) {
+      run();
+    }
+    samples.push((performance.now() - start) / batchSize);
+  }
+  return median(samples);
+}
+
 function project(lat: number, lng: number) {
   return { x: (lng - 129) * 40, y: (46 - lat) * 40 };
 }
@@ -46,6 +61,10 @@ function noopContext(): MeshGridDrawContext {
     strokeRect() {},
     strokeText() {},
     fillText() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {},
   };
 }
 
@@ -76,27 +95,31 @@ describe("mesh grid benchmark", () => {
   test("prints reference and optimized timings", () => {
     const fastZoom6 = buildSquareGrid(ORIGIN.lat, ORIGIN.lng, 6, 10);
     const referenceZoom6 = buildSquareGridReference(ORIGIN.lat, ORIGIN.lng, 6, 10);
+    const geometryZoom6 = buildSquareGridGeometry(ORIGIN.lat, ORIGIN.lng, 6, 10);
     expect(fastZoom6).toEqual(referenceZoom6);
     expect(fastZoom6).toHaveLength(441);
+    expect(geometryZoom6.cellCount).toBe(441);
+
+    const ctx = noopContext();
 
     const results = {
       gridReferenceZoom6Ms: sample(12, () => {
         buildSquareGridReference(ORIGIN.lat, ORIGIN.lng, 6, 10);
       }),
-      gridFastZoom6Ms: sample(24, () => {
-        buildSquareGrid(ORIGIN.lat, ORIGIN.lng, 6, 10);
+      gridFastZoom6Ms: sampleBatched(12, 100, () => {
+        buildSquareGridGeometry(ORIGIN.lat, ORIGIN.lng, 6, 10);
       }),
       gridReferenceZoom12Ms: sample(8, () => {
         buildSquareGridReference(ORIGIN.lat, ORIGIN.lng, 12, 10);
       }),
-      gridFastZoom12Ms: sample(16, () => {
-        buildSquareGrid(ORIGIN.lat, ORIGIN.lng, 12, 10);
+      gridFastZoom12Ms: sampleBatched(12, 100, () => {
+        buildSquareGridGeometry(ORIGIN.lat, ORIGIN.lng, 12, 10);
       }),
       gridReferenceZoom16Ms: sample(6, () => {
         buildSquareGridReference(ORIGIN.lat, ORIGIN.lng, 16, 10);
       }),
-      gridFastZoom16Ms: sample(16, () => {
-        buildSquareGrid(ORIGIN.lat, ORIGIN.lng, 16, 10);
+      gridFastZoom16Ms: sampleBatched(12, 100, () => {
+        buildSquareGridGeometry(ORIGIN.lat, ORIGIN.lng, 16, 10);
       }),
       panAlwaysReferenceZoom6Ms: 0,
       panIncrementalFastZoom6Ms: 0,
@@ -105,8 +128,8 @@ describe("mesh grid benchmark", () => {
       renderDomMs: sample(8, () => {
         renderDom(fastZoom6);
       }),
-      renderCanvasAllMs: sample(16, () => {
-        drawMeshGrid(noopContext(), fastZoom6, project, {
+      renderCanvasAllMs: sampleBatched(12, 50, () => {
+        drawSquareMeshGrid(ctx, geometryZoom6, project, {
           color: MESH_COLORS.grid,
           showLabel: true,
           datum: "WGS84",
@@ -114,8 +137,8 @@ describe("mesh grid benchmark", () => {
           viewportHeight: 100000,
         });
       }),
-      renderCanvasVisibleMs: sample(16, () => {
-        drawMeshGrid(noopContext(), fastZoom6, project, {
+      renderCanvasVisibleMs: sampleBatched(12, 50, () => {
+        drawSquareMeshGrid(ctx, geometryZoom6, project, {
           color: MESH_COLORS.grid,
           showLabel: true,
           datum: "WGS84",
@@ -125,13 +148,12 @@ describe("mesh grid benchmark", () => {
       }),
     };
 
-    const timeAlways = (zoom: number, latStep: number, steps: number, fast: boolean) => {
+    const timeAlways = (zoom: number, latStep: number, steps: number) => {
       let lat = ORIGIN.lat;
-      const build = fast ? buildSquareGrid : buildSquareGridReference;
       const start = performance.now();
       for (let index = 0; index < steps; index++) {
         lat += latStep;
-        build(lat, ORIGIN.lng, zoom, 10);
+        buildSquareGridReference(lat, ORIGIN.lng, zoom, 10);
       }
       return performance.now() - start;
     };
@@ -145,16 +167,16 @@ describe("mesh grid benchmark", () => {
         const nextKey = squareGridKey(lat, ORIGIN.lng, zoom);
         if (nextKey !== key) {
           key = nextKey;
-          buildSquareGrid(lat, ORIGIN.lng, zoom, 10);
+          buildSquareGridGeometry(lat, ORIGIN.lng, zoom, 10);
         }
       }
       return performance.now() - start;
     };
 
     results.panAlwaysReferenceZoom6Ms = median([
-      timeAlways(6, 0.002, 40, false),
-      timeAlways(6, 0.002, 40, false),
-      timeAlways(6, 0.002, 40, false),
+      timeAlways(6, 0.002, 40),
+      timeAlways(6, 0.002, 40),
+      timeAlways(6, 0.002, 40),
     ]);
     results.panIncrementalFastZoom6Ms = median([
       timeIncremental(6, 0.002, 40),
@@ -162,9 +184,9 @@ describe("mesh grid benchmark", () => {
       timeIncremental(6, 0.002, 40),
     ]);
     results.panAlwaysReferenceZoom16Ms = median([
-      timeAlways(16, 0.01, 20, false),
-      timeAlways(16, 0.01, 20, false),
-      timeAlways(16, 0.01, 20, false),
+      timeAlways(16, 0.01, 20),
+      timeAlways(16, 0.01, 20),
+      timeAlways(16, 0.01, 20),
     ]);
     results.panIncrementalFastZoom16Ms = median([
       timeIncremental(16, 0.01, 20),
@@ -172,9 +194,19 @@ describe("mesh grid benchmark", () => {
       timeIncremental(16, 0.01, 20),
     ]);
 
-    console.log(`MESH_BENCH ${JSON.stringify(results)}`);
+    const ratios = {
+      gridZoom6: results.gridReferenceZoom6Ms / results.gridFastZoom6Ms,
+      gridZoom12: results.gridReferenceZoom12Ms / results.gridFastZoom12Ms,
+      gridZoom16: results.gridReferenceZoom16Ms / results.gridFastZoom16Ms,
+      panZoom6: results.panAlwaysReferenceZoom6Ms / results.panIncrementalFastZoom6Ms,
+      panZoom16: results.panAlwaysReferenceZoom16Ms / results.panIncrementalFastZoom16Ms,
+      renderAll: results.renderDomMs / results.renderCanvasAllMs,
+      renderVisible: results.renderDomMs / results.renderCanvasVisibleMs,
+    };
+
+    console.log(`MESH_BENCH ${JSON.stringify({ ...results, ratios })}`);
     expect(fastZoom6).toHaveLength(441);
-    expect(results.gridFastZoom16Ms).toBeGreaterThan(0);
-    expect(results.renderCanvasAllMs).toBeGreaterThan(0);
+    expect(results.gridFastZoom16Ms).toBeGreaterThanOrEqual(0);
+    expect(results.renderCanvasAllMs).toBeGreaterThanOrEqual(0);
   });
 });

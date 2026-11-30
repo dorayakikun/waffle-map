@@ -1,205 +1,425 @@
-import meshCalculator, { type Mesh } from "./calculateMesh";
+import meshCalculator, { isInitialized, type Mesh } from "./calculateMesh";
+
+declare const LOGIC_TYPE: string | undefined;
 
 export const MESH_GRID_RADIUS = 10;
 
+const FIRST_MIN_DIGIT = 10;
 const FIRST_MAX_DIGIT = 99;
 const SECOND_MAX_DIGIT = 7;
 const THIRD_MAX_DIGIT = 9;
 
-type Level = 1 | 2 | 3;
+export type MeshGridLevel = 1 | 2 | 3;
 
-type ParsedCenter = {
-  level: Level;
-  ys: number[];
-  xs: number[];
-  yMax: number[];
-  xMax: number[];
+export type SquareMeshGrid = {
+  readonly key: string;
+  readonly level: MeshGridLevel;
+  readonly count: number;
+  readonly cellCount: number;
+  readonly lngEdges: Float64Array;
+  readonly latEdges: Float64Array;
+  readonly x1: Int32Array;
+  readonly x2: Int32Array;
+  readonly x3: Int32Array;
+  readonly y1: Int32Array;
+  readonly y2: Int32Array;
+  readonly y3: Int32Array;
+  readonly fallbackMeshes: readonly Mesh[] | null;
 };
 
-function stripMeshCode(meshCode: string): string {
-  return meshCode.replace(/-/g, "");
+const EMPTY_FLOAT64 = new Float64Array(0);
+const EMPTY_INT32 = new Int32Array(0);
+
+const TWO_DIGIT_STRINGS: readonly string[] = Array.from({ length: 100 }, (_, index) =>
+  String(index).padStart(2, "0"),
+);
+
+const ONE_DIGIT_STRINGS: readonly string[] = Array.from({ length: 10 }, (_, index) =>
+  String(index),
+);
+
+function isBasicCalculator(): boolean {
+  return typeof LOGIC_TYPE === "undefined" || LOGIC_TYPE === "basic";
 }
 
-function invalidMeshLength(mesh: string): Error {
-  return new Error(`Invalid mesh code found.
-The length of the mesh code is 4, 6, or 8.
-The actual length is ${mesh.length}, the mesh code is "${mesh}".`);
+function scaleFromZoom(zoom: number): MeshGridLevel {
+  if (zoom <= 19 && zoom >= 14) {
+    return 3;
+  }
+  if (zoom <= 13 && zoom >= 11) {
+    return 2;
+  }
+  return 1;
 }
 
-function parseCenter(meshCode: string): ParsedCenter {
-  const mesh = stripMeshCode(meshCode);
-  if (mesh.length === 4) {
-    return {
-      level: 1,
-      ys: [Number(mesh.substring(0, 2))],
-      xs: [Number(mesh.substring(2))],
-      yMax: [FIRST_MAX_DIGIT],
-      xMax: [FIRST_MAX_DIGIT],
-    };
-  }
-  if (mesh.length === 6) {
-    return {
-      level: 2,
-      ys: [Number(mesh.substring(0, 2)), Number(mesh.substring(4, 5))],
-      xs: [Number(mesh.substring(2, 4)), Number(mesh.substring(5))],
-      yMax: [FIRST_MAX_DIGIT, SECOND_MAX_DIGIT],
-      xMax: [FIRST_MAX_DIGIT, SECOND_MAX_DIGIT],
-    };
-  }
-  if (mesh.length === 8) {
-    return {
-      level: 3,
-      ys: [
-        Number(mesh.substring(0, 2)),
-        Number(mesh.substring(4, 5)),
-        Number(mesh.substring(6, 7)),
-      ],
-      xs: [Number(mesh.substring(2, 4)), Number(mesh.substring(5, 6)), Number(mesh.substring(7))],
-      yMax: [FIRST_MAX_DIGIT, SECOND_MAX_DIGIT, THIRD_MAX_DIGIT],
-      xMax: [FIRST_MAX_DIGIT, SECOND_MAX_DIGIT, THIRD_MAX_DIGIT],
-    };
-  }
-  throw invalidMeshLength(mesh);
-}
-
-function fillShift(
-  target: number[],
-  source: readonly number[],
-  maxDigits: readonly number[],
-  delta: number,
-): void {
-  for (let index = 0; index < source.length; index++) {
-    target[index] = source[index];
-  }
-  if (delta === 0) {
-    return;
-  }
-  let carry = delta;
-  for (let index = target.length - 1; index >= 1; index--) {
-    const radix = maxDigits[index] + 1;
-    const sum = target[index] + carry;
-    const quotient = Math.floor(sum / radix);
-    target[index] = sum - quotient * radix;
-    carry = quotient;
-  }
-  target[0] += carry;
-}
-
-function formatCode(level: Level, ys: readonly number[], xs: readonly number[]): string {
-  if (level === 1) {
-    return `${ys[0]}${xs[0]}`;
-  }
-  if (level === 2) {
-    return `${ys[0]}${xs[0]}${ys[1]}${xs[1]}`;
-  }
-  return `${ys[0]}${xs[0]}${ys[1]}${xs[1]}${ys[2]}${xs[2]}`;
-}
-
-function hasDecimalShape(level: Level, code: string): boolean {
-  const expected = level === 1 ? 4 : level === 2 ? 6 : 8;
-  if (code.length !== expected) {
-    return false;
-  }
-  for (let index = 0; index < code.length; index++) {
-    const charCode = code.charCodeAt(index);
-    if (charCode < 48 || charCode > 57) {
-      return false;
+function buildFallbackMeshes(lat: number, lng: number, zoom: number, radius: number): Mesh[] {
+  const scale = meshCalculator.scaleFrom(zoom);
+  const centerMeshCode = meshCalculator.toMeshCode(lat, lng, scale);
+  const count = radius * 2 + 1;
+  const meshes = new Array<Mesh>(count * count);
+  let index = 0;
+  for (let offsetX = -radius; offsetX <= radius; offsetX++) {
+    for (let offsetY = -radius; offsetY <= radius; offsetY++) {
+      const code = meshCalculator.offset(centerMeshCode, offsetX, offsetY);
+      meshes[index] = {
+        bounds: meshCalculator.toBounds(code),
+        center: meshCalculator.toCenterLatLng(code),
+        code,
+      };
+      index += 1;
     }
   }
-  return true;
+  return meshes;
 }
 
-function digitsInRange(level: Level, ys: readonly number[], xs: readonly number[]): boolean {
-  if (
-    level > 1 &&
-    (ys[1] < 0 || ys[1] > SECOND_MAX_DIGIT || xs[1] < 0 || xs[1] > SECOND_MAX_DIGIT)
-  ) {
-    return false;
-  }
-  if (level > 2 && (ys[2] < 0 || ys[2] > THIRD_MAX_DIGIT || xs[2] < 0 || xs[2] > THIRD_MAX_DIGIT)) {
-    return false;
-  }
-  return true;
-}
-
-function meshFromCalculator(code: string): Mesh {
-  return {
-    bounds: meshCalculator.toBounds(code),
-    center: meshCalculator.toCenterLatLng(code),
-    code,
-  };
-}
-
-function meshFromLevel1(code: string, y1: number, x1: number): Mesh {
-  const cy = y1 / 1.5;
-  const cx = x1 + 100;
-  return {
-    bounds: {
-      leftTop: { lat: cy + 2 / 3, lng: cx },
-      rightBottom: { lat: cy, lng: cx + 1 },
-    },
-    center: { lat: y1 / 1.5 + 1 / 3, lng: x1 + 100 + 1 / 2 },
-    code,
-  };
-}
-
-function meshFromLevel2(code: string, y1: number, y2: number, x1: number, x2: number): Mesh {
-  const cy = (y1 + y2 / 8) / 1.5;
-  const cx = x1 + x2 / 8 + 100;
-  return {
-    bounds: {
-      leftTop: { lat: cy + 1 / 12, lng: cx },
-      rightBottom: { lat: cy, lng: cx + 1 / 8 },
-    },
-    center: {
-      lat: (y1 + y2 / 8) / 1.5 + 1 / 24,
-      lng: x1 + x2 / 8 + 100 + 1 / 16,
-    },
-    code,
-  };
-}
-
-function meshFromLevel3(
-  code: string,
+function formatCenterKey(
+  level: MeshGridLevel,
   y1: number,
-  y2: number,
-  y3: number,
   x1: number,
+  y2: number,
   x2: number,
+  y3: number,
   x3: number,
-): Mesh {
-  const cy = (y1 + (y2 + y3 / 10) / 8) / 1.5;
-  const cx = x1 + (x2 + x3 / 10) / 8 + 100;
-  return {
-    bounds: {
-      leftTop: { lat: cy + 1 / 120, lng: cx },
-      rightBottom: { lat: cy, lng: cx + 1 / 80 },
-    },
-    center: {
-      lat: (y1 + (y2 + y3 / 10) / 8) / 1.5 + 1 / 240,
-      lng: x1 + (x2 + x3 / 10) / 8 + 100 + 1 / 160,
-    },
-    code,
-  };
-}
-
-function meshFromDigits(level: Level, ys: readonly number[], xs: readonly number[]): Mesh {
-  const code = formatCode(level, ys, xs);
-  if (!hasDecimalShape(level, code) || !digitsInRange(level, ys, xs)) {
-    return meshFromCalculator(code);
-  }
+): string {
   if (level === 1) {
-    return meshFromLevel1(code, ys[0], xs[0]);
+    return `1:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}`;
   }
   if (level === 2) {
-    return meshFromLevel2(code, ys[0], ys[1], xs[0], xs[1]);
+    return `2:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}-${ONE_DIGIT_STRINGS[y2]}${ONE_DIGIT_STRINGS[x2]}`;
   }
-  return meshFromLevel3(code, ys[0], ys[1], ys[2], xs[0], xs[1], xs[2]);
+  return `3:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}-${ONE_DIGIT_STRINGS[y2]}${ONE_DIGIT_STRINGS[x2]}-${ONE_DIGIT_STRINGS[y3]}${ONE_DIGIT_STRINGS[x3]}`;
+}
+
+export function formatGridCellCode(grid: SquareMeshGrid, col: number, row: number): string {
+  const y1 = TWO_DIGIT_STRINGS[grid.y1[row]];
+  const x1 = TWO_DIGIT_STRINGS[grid.x1[col]];
+  if (grid.level === 1) {
+    return `${y1}${x1}`;
+  }
+  const y2 = ONE_DIGIT_STRINGS[grid.y2[row]];
+  const x2 = ONE_DIGIT_STRINGS[grid.x2[col]];
+  if (grid.level === 2) {
+    return `${y1}${x1}${y2}${x2}`;
+  }
+  const y3 = ONE_DIGIT_STRINGS[grid.y3[row]];
+  const x3 = ONE_DIGIT_STRINGS[grid.x3[col]];
+  return `${y1}${x1}${y2}${x2}${y3}${x3}`;
 }
 
 export function squareGridKey(lat: number, lng: number, zoom: number): string {
+  if (!isInitialized() || !isBasicCalculator()) {
+    const scale = meshCalculator.scaleFrom(zoom);
+    return `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`;
+  }
+  const level = scaleFromZoom(zoom);
+  const y1f = lat * 1.5;
+  const x1f = lng - 100;
+  const y1 = Math.trunc(y1f);
+  const x1 = Math.trunc(x1f);
+  if (
+    y1 < FIRST_MIN_DIGIT ||
+    y1 > FIRST_MAX_DIGIT ||
+    x1 < FIRST_MIN_DIGIT ||
+    x1 > FIRST_MAX_DIGIT
+  ) {
+    const scale = meshCalculator.scaleFrom(zoom);
+    return `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`;
+  }
+  if (level === 1) {
+    return `1:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}`;
+  }
+  const y2f = (y1f - y1) * 8;
+  const x2f = (x1f - x1) * 8;
+  const y2 = Math.trunc(y2f);
+  const x2 = Math.trunc(x2f);
+  if (y2 < 0 || y2 > SECOND_MAX_DIGIT || x2 < 0 || x2 > SECOND_MAX_DIGIT) {
+    const scale = meshCalculator.scaleFrom(zoom);
+    return `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`;
+  }
+  if (level === 2) {
+    return `2:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}-${ONE_DIGIT_STRINGS[y2]}${ONE_DIGIT_STRINGS[x2]}`;
+  }
+  const y3 = Math.trunc((y2f - y2) * 10);
+  const x3 = Math.trunc((x2f - x2) * 10);
+  if (y3 < 0 || y3 > THIRD_MAX_DIGIT || x3 < 0 || x3 > THIRD_MAX_DIGIT) {
+    const scale = meshCalculator.scaleFrom(zoom);
+    return `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`;
+  }
+  return `3:${TWO_DIGIT_STRINGS[y1]}${TWO_DIGIT_STRINGS[x1]}-${ONE_DIGIT_STRINGS[y2]}${ONE_DIGIT_STRINGS[x2]}-${ONE_DIGIT_STRINGS[y3]}${ONE_DIGIT_STRINGS[x3]}`;
+}
+
+export function buildSquareGridGeometry(
+  lat: number,
+  lng: number,
+  zoom: number,
+  radius = MESH_GRID_RADIUS,
+): SquareMeshGrid {
+  const count = radius * 2 + 1;
+  const cellCount = count * count;
+  if (!isInitialized() || !isBasicCalculator()) {
+    const scale = meshCalculator.scaleFrom(zoom);
+    const meshes = buildFallbackMeshes(lat, lng, zoom, radius);
+    return {
+      key: `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`,
+      level: scale === 3 ? 3 : scale === 2 ? 2 : 1,
+      count,
+      cellCount,
+      lngEdges: EMPTY_FLOAT64,
+      latEdges: EMPTY_FLOAT64,
+      x1: EMPTY_INT32,
+      x2: EMPTY_INT32,
+      x3: EMPTY_INT32,
+      y1: EMPTY_INT32,
+      y2: EMPTY_INT32,
+      y3: EMPTY_INT32,
+      fallbackMeshes: meshes,
+    };
+  }
+
+  const level = scaleFromZoom(zoom);
+  const y1f = lat * 1.5;
+  const x1f = lng - 100;
+  const cy1 = Math.trunc(y1f);
+  const cx1 = Math.trunc(x1f);
+
+  let cy2 = 0;
+  let cx2 = 0;
+  let cy3 = 0;
+  let cx3 = 0;
+  let validCenter =
+    cy1 >= FIRST_MIN_DIGIT &&
+    cy1 <= FIRST_MAX_DIGIT &&
+    cx1 >= FIRST_MIN_DIGIT &&
+    cx1 <= FIRST_MAX_DIGIT;
+
+  if (validCenter && level >= 2) {
+    const y2f = (y1f - cy1) * 8;
+    const x2f = (x1f - cx1) * 8;
+    cy2 = Math.trunc(y2f);
+    cx2 = Math.trunc(x2f);
+    validCenter = cy2 >= 0 && cy2 <= SECOND_MAX_DIGIT && cx2 >= 0 && cx2 <= SECOND_MAX_DIGIT;
+    if (validCenter && level === 3) {
+      cy3 = Math.trunc((y2f - cy2) * 10);
+      cx3 = Math.trunc((x2f - cx2) * 10);
+      validCenter = cy3 >= 0 && cy3 <= THIRD_MAX_DIGIT && cx3 >= 0 && cx3 <= THIRD_MAX_DIGIT;
+    }
+  }
+
+  if (validCenter) {
+    const scaleFactor = level === 1 ? 1 : level === 2 ? 8 : 80;
+    const baseY = level === 1 ? cy1 : level === 2 ? cy1 * 8 + cy2 : (cy1 * 8 + cy2) * 10 + cy3;
+    const baseX = level === 1 ? cx1 : level === 2 ? cx1 * 8 + cx2 : (cx1 * 8 + cx2) * 10 + cx3;
+
+    const minY1 = Math.floor((baseY - radius) / scaleFactor);
+    const maxY1 = Math.floor((baseY + radius) / scaleFactor);
+    const minX1 = Math.floor((baseX - radius) / scaleFactor);
+    const maxX1 = Math.floor((baseX + radius) / scaleFactor);
+
+    if (
+      minY1 >= FIRST_MIN_DIGIT &&
+      maxY1 <= FIRST_MAX_DIGIT &&
+      minX1 >= FIRST_MIN_DIGIT &&
+      maxX1 <= FIRST_MAX_DIGIT
+    ) {
+      const lngEdges = new Float64Array(count + 1);
+      const latEdges = new Float64Array(count + 1);
+      const x1 = new Int32Array(count);
+      const x2 = level >= 2 ? new Int32Array(count) : EMPTY_INT32;
+      const x3 = level === 3 ? new Int32Array(count) : EMPTY_INT32;
+      const y1 = new Int32Array(count);
+      const y2 = level >= 2 ? new Int32Array(count) : EMPTY_INT32;
+      const y3 = level === 3 ? new Int32Array(count) : EMPTY_INT32;
+
+      if (level === 1) {
+        const startY = baseY - radius;
+        const startX = baseX - radius;
+        for (let i = 0; i < count; i++) {
+          const yy1 = startY + i;
+          const xx1 = startX + i;
+          y1[i] = yy1;
+          x1[i] = xx1;
+          latEdges[i] = yy1 / 1.5;
+          lngEdges[i] = xx1 + 100;
+        }
+        latEdges[count] = latEdges[count - 1] + 2 / 3;
+        lngEdges[count] = lngEdges[count - 1] + 1;
+      } else if (level === 2) {
+        const startY = baseY - radius;
+        const startX = baseX - radius;
+        for (let i = 0; i < count; i++) {
+          const valY = startY + i;
+          const yy1 = valY >> 3;
+          const yy2 = valY & 7;
+          y1[i] = yy1;
+          y2[i] = yy2;
+          latEdges[i] = (yy1 + yy2 / 8) / 1.5;
+
+          const valX = startX + i;
+          const xx1 = valX >> 3;
+          const xx2 = valX & 7;
+          x1[i] = xx1;
+          x2[i] = xx2;
+          lngEdges[i] = xx1 + xx2 / 8 + 100;
+        }
+        latEdges[count] = latEdges[count - 1] + 1 / 12;
+        lngEdges[count] = lngEdges[count - 1] + 1 / 8;
+      } else {
+        const startY = baseY - radius;
+        const startX = baseX - radius;
+        for (let i = 0; i < count; i++) {
+          const valY = startY + i;
+          const qY = (valY / 10) | 0;
+          const yy3 = valY - qY * 10;
+          const yy1 = qY >> 3;
+          const yy2 = qY & 7;
+          y1[i] = yy1;
+          y2[i] = yy2;
+          y3[i] = yy3;
+          latEdges[i] = (yy1 + (yy2 + yy3 / 10) / 8) / 1.5;
+
+          const valX = startX + i;
+          const qX = (valX / 10) | 0;
+          const xx3 = valX - qX * 10;
+          const xx1 = qX >> 3;
+          const xx2 = qX & 7;
+          x1[i] = xx1;
+          x2[i] = xx2;
+          x3[i] = xx3;
+          lngEdges[i] = xx1 + (xx2 + xx3 / 10) / 8 + 100;
+        }
+        latEdges[count] = latEdges[count - 1] + 1 / 120;
+        lngEdges[count] = lngEdges[count - 1] + 1 / 80;
+      }
+
+      return {
+        key: formatCenterKey(level, cy1, cx1, cy2, cx2, cy3, cx3),
+        level,
+        count,
+        cellCount,
+        lngEdges,
+        latEdges,
+        x1,
+        x2,
+        x3,
+        y1,
+        y2,
+        y3,
+        fallbackMeshes: null,
+      };
+    }
+  }
+
+  const meshes = buildFallbackMeshes(lat, lng, zoom, radius);
   const scale = meshCalculator.scaleFrom(zoom);
-  return `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`;
+  return {
+    key: `${scale}:${meshCalculator.toMeshCode(lat, lng, scale)}`,
+    level: scale === 3 ? 3 : scale === 2 ? 2 : 1,
+    count,
+    cellCount,
+    lngEdges: new Float64Array(0),
+    latEdges: new Float64Array(0),
+    x1: new Int32Array(0),
+    x2: new Int32Array(0),
+    x3: new Int32Array(0),
+    y1: new Int32Array(0),
+    y2: new Int32Array(0),
+    y3: new Int32Array(0),
+    fallbackMeshes: meshes,
+  };
+}
+
+export function materializeSquareGrid(grid: SquareMeshGrid): Mesh[] {
+  if (grid.fallbackMeshes !== null) {
+    return grid.fallbackMeshes.slice();
+  }
+  const { level, count, lngEdges, latEdges, x1, x2, x3, y1, y2, y3 } = grid;
+  const latStep = level === 1 ? 2 / 3 : level === 2 ? 1 / 12 : 1 / 120;
+  const lngStep = level === 1 ? 1 : level === 2 ? 1 / 8 : 1 / 80;
+  const latHalf = level === 1 ? 1 / 3 : level === 2 ? 1 / 24 : 1 / 240;
+  const lngHalf = level === 1 ? 1 / 2 : level === 2 ? 1 / 16 : 1 / 160;
+
+  const yTop = new Float64Array(count);
+  const yCenter = new Float64Array(count);
+  const y1Str = new Array<string>(count);
+  const y2Str = level >= 2 ? new Array<string>(count) : null;
+  const y3Str = level === 3 ? new Array<string>(count) : null;
+
+  for (let row = 0; row < count; row++) {
+    const cy = latEdges[row];
+    yTop[row] = cy + latStep;
+    yCenter[row] = cy + latHalf;
+    y1Str[row] = TWO_DIGIT_STRINGS[y1[row]];
+    if (y2Str) {
+      y2Str[row] = ONE_DIGIT_STRINGS[y2[row]];
+    }
+    if (y3Str) {
+      y3Str[row] = ONE_DIGIT_STRINGS[y3[row]];
+    }
+  }
+
+  const meshes = new Array<Mesh>(count * count);
+  let index = 0;
+
+  if (level === 1) {
+    for (let col = 0; col < count; col++) {
+      const cx = lngEdges[col];
+      const cxRight = cx + lngStep;
+      const cxCenter = cx + lngHalf;
+      const sx1 = TWO_DIGIT_STRINGS[x1[col]];
+      for (let row = 0; row < count; row++) {
+        meshes[index] = {
+          bounds: {
+            leftTop: { lat: yTop[row], lng: cx },
+            rightBottom: { lat: latEdges[row], lng: cxRight },
+          },
+          center: { lat: yCenter[row], lng: cxCenter },
+          code: `${y1Str[row]}${sx1}`,
+        };
+        index += 1;
+      }
+    }
+  } else if (level === 2 && y2Str) {
+    for (let col = 0; col < count; col++) {
+      const cx = lngEdges[col];
+      const cxRight = cx + lngStep;
+      const cxCenter = cx + lngHalf;
+      const sx1 = TWO_DIGIT_STRINGS[x1[col]];
+      const sx2 = ONE_DIGIT_STRINGS[x2[col]];
+      for (let row = 0; row < count; row++) {
+        meshes[index] = {
+          bounds: {
+            leftTop: { lat: yTop[row], lng: cx },
+            rightBottom: { lat: latEdges[row], lng: cxRight },
+          },
+          center: { lat: yCenter[row], lng: cxCenter },
+          code: `${y1Str[row]}${sx1}${y2Str[row]}${sx2}`,
+        };
+        index += 1;
+      }
+    }
+  } else if (y2Str && y3Str) {
+    for (let col = 0; col < count; col++) {
+      const cx = lngEdges[col];
+      const cxRight = cx + lngStep;
+      const cxCenter = cx + lngHalf;
+      const sx1 = TWO_DIGIT_STRINGS[x1[col]];
+      const sx2 = ONE_DIGIT_STRINGS[x2[col]];
+      const sx3 = ONE_DIGIT_STRINGS[x3[col]];
+      for (let row = 0; row < count; row++) {
+        meshes[index] = {
+          bounds: {
+            leftTop: { lat: yTop[row], lng: cx },
+            rightBottom: { lat: latEdges[row], lng: cxRight },
+          },
+          center: { lat: yCenter[row], lng: cxCenter },
+          code: `${y1Str[row]}${sx1}${y2Str[row]}${sx2}${y3Str[row]}${sx3}`,
+        };
+        index += 1;
+      }
+    }
+  }
+
+  return meshes;
 }
 
 export function buildSquareGrid(
@@ -208,20 +428,5 @@ export function buildSquareGrid(
   zoom: number,
   radius = MESH_GRID_RADIUS,
 ): Mesh[] {
-  const scale = meshCalculator.scaleFrom(zoom);
-  const parsed = parseCenter(meshCalculator.toMeshCode(lat, lng, scale));
-  const ys = parsed.ys.slice();
-  const xs = parsed.xs.slice();
-  const count = radius * 2 + 1;
-  const meshes = new Array<Mesh>(count * count);
-  let index = 0;
-  for (let offsetX = -radius; offsetX <= radius; offsetX++) {
-    for (let offsetY = -radius; offsetY <= radius; offsetY++) {
-      fillShift(ys, parsed.ys, parsed.yMax, offsetY);
-      fillShift(xs, parsed.xs, parsed.xMax, offsetX);
-      meshes[index] = meshFromDigits(parsed.level, ys, xs);
-      index += 1;
-    }
-  }
-  return meshes;
+  return materializeSquareGrid(buildSquareGridGeometry(lat, lng, zoom, radius));
 }
