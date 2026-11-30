@@ -1,5 +1,6 @@
-import { Box, Field, Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
-import * as React from "react";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import type * as React from "react";
+import { NativeSelect } from "../common/NativeSelect";
 
 export type Props = {
   errorMessage: string;
@@ -10,48 +11,38 @@ export type Props = {
   onSeparatorChanged: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 };
 
+const SEPARATOR_OPTIONS = [
+  { value: ",", label: "commas (,)" },
+  { value: ".", label: "dots (.)" },
+];
+
 export function MeshcodesInput(props: Props): React.ReactElement<Props> {
-  const placeholder = React.useCallback(() => {
-    return ["5339-35-97", "5339-35-98", "5339-35-99"].join(props.separator);
-  }, [props.separator]);
+  const placeholder = ["5339-35-97", "5339-35-98", "5339-35-99"].join(props.separator);
 
   return (
-    <Field.Root invalid={props.errorMessage !== ""}>
-      <Stack gap={2} w="full">
-        <Input
-          id={props.id}
-          size="sm"
-          rounded="lg"
-          bg="bg.subtle"
-          fontFamily="mono"
-          fontSize="xs"
-          placeholder={placeholder()}
-          onChange={props.onMeshecodesStringChanged}
-          value={props.meshCodes}
-        />
-        <Field.ErrorText fontSize="xs">{props.errorMessage}</Field.ErrorText>
-        <Box>
-          <Text fontSize="2xs" fontWeight="600" color="fg.muted" mb={1}>
-            Separator
-          </Text>
-          <NativeSelect.Root size="sm">
-            <NativeSelect.Field
-              id="meshCodeSeparator"
-              rounded="lg"
-              bg="bg.subtle"
-              borderColor="border"
-              fontSize="xs"
-              fontWeight="500"
-              onChange={props.onSeparatorChanged}
-              value={props.separator}
-            >
-              <option value=",">commas (,)</option>
-              <option value=".">dots (.)</option>
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
-        </Box>
-      </Stack>
-    </Field.Root>
+    <div className="wm-stack-2">
+      <TextInput
+        id={props.id}
+        label="Mesh codes"
+        isLabelHidden
+        size="sm"
+        controlClassName="wm-mono-input"
+        placeholder={placeholder}
+        onChange={(_, e) => props.onMeshecodesStringChanged(e)}
+        value={props.meshCodes}
+        status={
+          props.errorMessage !== "" ? { type: "error", message: props.errorMessage } : undefined
+        }
+        statusVariant="detached"
+        width="100%"
+      />
+      <NativeSelect
+        label="Separator"
+        id="meshCodeSeparator"
+        options={SEPARATOR_OPTIONS}
+        onChange={props.onSeparatorChanged}
+        value={props.separator}
+      />
+    </div>
   );
 }

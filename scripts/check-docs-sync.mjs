@@ -193,7 +193,7 @@ const versionChecks = [
   ["vite", /Vite(?:\]\([^)]+\))?(?:\*\*)?\s*v?(\d+)/],
   ["vitest", /Vitest(?:\]\([^)]+\))?(?:\*\*)?\s*v?(\d+)/],
   ["zustand", /Zustand(?:\*\*)?:?\s*v?(\d+)/],
-  ["@chakra-ui/react", /Chakra UI(?:\*\*)?:?\s*v?(\d+)/],
+  ["@astryxdesign/core", /Astryx(?:\*\*)?:?\s*v?(\d+)/],
   ["react-leaflet", /React Leaflet(?:\*\*)?:?\s*v?(\d+)/],
   ["lucide-react", /Lucide React(?:\*\*)?:?\s*v?(\d+)/],
   ["@biomejs/biome", /Biome(?:\]\([^)]+\))?(?:\*\*)?\s*v?(\d+)/],

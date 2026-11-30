@@ -1,4 +1,3 @@
-import { Box } from "@chakra-ui/react";
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import iconUrl from "leaflet/dist/images/marker-icon.png";
@@ -26,7 +25,7 @@ export const initialLeafletBounds: [number, number][] = [
 
 export function MapView() {
   return (
-    <Box w="full" h="full">
+    <div className="wm-map">
       <ErrorBoundary>
         <LeafletMap
           bounds={initialLeafletBounds}
@@ -46,6 +45,6 @@ export function MapView() {
           <BoundFitterContainer />
         </LeafletMap>
       </ErrorBoundary>
-    </Box>
+    </div>
   );
 }

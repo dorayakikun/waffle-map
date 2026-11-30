@@ -48,7 +48,7 @@ npm run check:comments     # Verify source files contain no explanatory code com
 src/
 ├── components/           # React & Leaflet components
 │   ├── boundsfitter/     # Fit map bounds to mesh codes
-│   ├── common/           # Shared UI (ErrorBoundary, GridToggle, MeshRectangle)
+│   ├── common/           # Shared UI (ErrorBoundary, GridToggle, NativeSelect, CanvasOverlayLayer)
 │   ├── coordpopup/       # Right-click coordinate & mesh scale popup
 │   ├── debugtilelayer/   # Tile grid overlay
 │   ├── geodeticInput/    # Datum (Tokyo/WGS84) & unit (millisec/degree) selector
@@ -68,9 +68,8 @@ src/
 ├── pages/                # Main AppContainer layout
 ├── stores/               # Zustand v5 state stores
 ├── styles/               # Global CSS & Leaflet overrides
-├── theme/                # Chakra UI v3 custom theme
-│   ├── tokens/           # Design tokens (colors, spacing)
-│   ├── semanticTokens/   # Semantic color definitions
+├── theme/                # Astryx theme customization
+│   ├── tokens.css        # Brand palette, semantic CSS variables, Astryx token overrides
 │   └── constants.ts      # Leaflet color constants
 ├── types/                # Shared TypeScript types (Result, branded types, state)
 ├── utils/                # Utility functions (URL parsing/formatting)
@@ -92,9 +91,9 @@ e2e/
 
 ### Key Technologies
 
-- **Node.js**: v22 / v24 (`>=22.12.0`; `24` configured in `.node-version` and `mise.toml`)
+- **Node.js**: v22 / v24 / v26 (`>=22.12.0`; `26` configured in `.node-version` and `mise.toml`)
 - **React 19** + **TypeScript 7**
-- **Chakra UI v3** with custom theme system (Light / Dark mode)
+- **Astryx v0** (`@astryxdesign/core` + `@astryxdesign/theme-neutral`) design system with brand overrides (Light / Dark mode)
 - **React Leaflet v5** for map rendering
 - **Lucide React v1** for icons
 - **Zustand v5** for state management
@@ -106,14 +105,23 @@ e2e/
 
 ### Design System
 
-The app uses a custom Chakra UI theme with:
+The app uses the Astryx neutral theme, overridden in `src/theme/tokens.css`, with:
 - **Primary color**: Indigo (50-950 scale)
 - **Secondary color**: Purple (50-950 scale)
 - **Neutral**: Gray scale for backgrounds/borders
 - **Spacing**: 4px-based compact system
 - **Layout**: Collapsible 340px sidebar + flexible map area
 
-Color constants for Leaflet (which can't use Chakra theme) are in `src/theme/constants.ts`. Keep these in sync with `src/theme/tokens/colors.ts`.
+Color constants for Leaflet (which can't use CSS variables) are in `src/theme/constants.ts`. Keep these in sync with `src/theme/tokens.css`.
+
+Astryx component docs are available offline via the CLI: `npx astryx component <Name>` (add `--dense` for compact output).
+
+### Performance Guidelines
+
+- Import Astryx components from per-component entry points (`@astryxdesign/core/Button`). Avoid heavy components such as `Table` for small static content; use semantic HTML styled with CSS variables instead.
+- Sidebar section contents, the coordinate popup, and the error fallback are lazy-loaded with `React.lazy`; keep the initial chunk limited to the app shell.
+- Style app-owned markup with plain CSS classes (`wm-*`) in `src/styles/app.css`; no runtime CSS-in-JS.
+- Draw many map labels or grid cells on a single canvas via `CanvasOverlayLayer` instead of one Leaflet layer per item.
 
 ### URL Routing & Hosting
 
@@ -159,7 +167,7 @@ E2E tests use Playwright and are located in `e2e/tests/`. They import color cons
 
 - Use Biome for formatting and linting (not ESLint/Prettier)
 - Prefer TypeScript strict mode
-- Use Chakra UI semantic tokens for colors
+- Use the `--wm-*` / Astryx CSS variables for colors
 - Keep Leaflet color constants in sync with theme tokens
 - E2E tests should import shared constants rather than hardcoding values
 - Keep `AGENTS.md` and `README.md` in sync with code changes and verify with `npm run check:docs`

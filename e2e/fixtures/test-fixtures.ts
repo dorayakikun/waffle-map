@@ -39,18 +39,14 @@ export class WaffleMapPage {
     this.markerInput = page.locator("#markerInput");
     this.putMarkerButton = page.getByRole("button", { name: /Put/i });
     this.removeMarkersButton = page.getByRole("button", { name: /Remove/i });
-    this.markerErrorMessage = page.locator("[data-part='error-text']").first();
+    this.markerErrorMessage = page.locator(".astryx-field-status[data-type='error']").first();
 
     this.meshCodeInput = page.locator("input#meshCodeInput");
     this.separatorSelect = page.locator("select#meshCodeSeparator");
-    this.meshCodeErrorMessage = page.locator("[data-part='error-text']").last();
+    this.meshCodeErrorMessage = page.locator(".astryx-field-status[data-type='error']").last();
 
-    this.tileGridToggle = page.locator(
-      "#tileToggle [data-part='root']",
-    );
-    this.meshGridToggle = page.locator(
-      "#meshToggle [data-part='root']",
-    );
+    this.tileGridToggle = page.locator("#tileToggle").getByRole("switch");
+    this.meshGridToggle = page.locator("#meshToggle").getByRole("switch");
 
     this.mapContainer = page.locator(".leaflet-container");
   }

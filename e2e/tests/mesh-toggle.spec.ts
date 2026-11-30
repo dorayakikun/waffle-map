@@ -8,27 +8,18 @@ test.describe("Mesh Grid Toggle", () => {
   });
 
   test("should be disabled by default", async ({ waffleMap }) => {
-    await expect(waffleMap.meshGridToggle).toHaveAttribute(
-      "data-state",
-      "unchecked",
-    );
+    await expect(waffleMap.meshGridToggle).not.toBeChecked();
   });
 
   test("should enable mesh grid on toggle", async ({ waffleMap }) => {
     await waffleMap.toggleMeshGrid();
-    await expect(waffleMap.meshGridToggle).toHaveAttribute(
-      "data-state",
-      "checked",
-    );
+    await expect(waffleMap.meshGridToggle).toBeChecked();
   });
 
   test("should disable mesh grid on second toggle", async ({ waffleMap }) => {
     await waffleMap.toggleMeshGrid();
     await waffleMap.toggleMeshGrid();
-    await expect(waffleMap.meshGridToggle).toHaveAttribute(
-      "data-state",
-      "unchecked",
-    );
+    await expect(waffleMap.meshGridToggle).not.toBeChecked();
   });
 
   test("should display mesh grid when enabled", async ({ waffleMap }) => {
