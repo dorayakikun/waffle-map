@@ -50,10 +50,7 @@ test.describe("Error Handling", () => {
     await waffleMap.toggleMeshGrid();
     await waffleMap.toggleMeshGrid();
 
-    await expect(waffleMap.meshGridToggle).toHaveAttribute(
-      "data-state",
-      "checked",
-    );
+    await expect(waffleMap.meshGridToggle).toBeChecked();
   });
 
   test("should handle switching sections", async ({ waffleMap }) => {

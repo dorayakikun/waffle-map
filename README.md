@@ -2,7 +2,7 @@
 
 > Fantastic mesh renderer
 
-**Requires Node.js >= 22.12.0 (v22 or v24)**
+**Requires Node.js >= 22.12.0 (v22, v24, or v26)**
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/798c58bf-4950-41de-9f4e-27b39fa16fed/deploy-status)](https://app.netlify.com/sites/waffle-map/deploys)
 [![Known Vulnerabilities](https://snyk.io/test/github/dorayakikun/waffle-map/badge.svg?style=flat-square)](https://snyk.io/test/github/dorayakikun/waffle-map)
@@ -56,7 +56,7 @@ Shared mesh URLs automatically serve dynamically generated `1200×630` Open Grap
 ## Tech Stack
 
 ### Core
-- **Node.js**: v22 / v24 (`>=22.12.0`; `24` configured in `.node-version` and `mise.toml`)
+- **Node.js**: v22 / v24 / v26 (`>=22.12.0`; `26` configured in `.node-version` and `mise.toml`)
 - **TypeScript**: v7
 - **React**: v19
 
@@ -71,7 +71,7 @@ Shared mesh URLs automatically serve dynamically generated `1200×630` Open Grap
 - **Zustand**: v5 - Lightweight state management
 
 ### UI & Mapping
-- **Chakra UI**: v3 - Modular component library with custom theme
+- **Astryx**: v0 - Meta's open source design system (`@astryxdesign/core`, neutral theme with Indigo / Purple brand overrides)
 - **React Leaflet**: v5 (Leaflet v1.9) - Interactive map rendering
 - **Lucide React**: v1 - Icon library
 
@@ -91,7 +91,7 @@ Shared mesh URLs automatically serve dynamically generated `1200×630` Open Grap
 ## Usage
 
 ### Prerequisites
-- Node.js `>=22.12.0` (v22 or v24 recommended)
+- Node.js `>=22.12.0` (v22, v24, or v26 recommended)
 - npm
 
 ### Installation & Development

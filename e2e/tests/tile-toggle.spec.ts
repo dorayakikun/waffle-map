@@ -8,18 +8,12 @@ test.describe("Tile Grid Toggle", () => {
   });
 
   test("should be disabled by default", async ({ waffleMap }) => {
-    await expect(waffleMap.tileGridToggle).toHaveAttribute(
-      "data-state",
-      "unchecked",
-    );
+    await expect(waffleMap.tileGridToggle).not.toBeChecked();
   });
 
   test("should enable tile debug layer on toggle", async ({ waffleMap }) => {
     await waffleMap.toggleTileGrid();
-    await expect(waffleMap.tileGridToggle).toHaveAttribute(
-      "data-state",
-      "checked",
-    );
+    await expect(waffleMap.tileGridToggle).toBeChecked();
   });
 
   test("should disable tile debug layer on second toggle", async ({
@@ -27,10 +21,7 @@ test.describe("Tile Grid Toggle", () => {
   }) => {
     await waffleMap.toggleTileGrid();
     await waffleMap.toggleTileGrid();
-    await expect(waffleMap.tileGridToggle).toHaveAttribute(
-      "data-state",
-      "unchecked",
-    );
+    await expect(waffleMap.tileGridToggle).not.toBeChecked();
   });
 
   test("should display debug information when enabled", async ({
@@ -39,9 +30,6 @@ test.describe("Tile Grid Toggle", () => {
     await waffleMap.toggleTileGrid();
     await waffleMap.page.waitForTimeout(500);
 
-    await expect(waffleMap.tileGridToggle).toHaveAttribute(
-      "data-state",
-      "checked",
-    );
+    await expect(waffleMap.tileGridToggle).toBeChecked();
   });
 });

@@ -1,19 +1,12 @@
-import {
-  Accordion,
-  Badge,
-  Box,
-  Flex,
-  HStack,
-  IconButton,
-  Image,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import {
   Check,
   Grid3x3,
   Hash,
   Layers,
+  type LucideIcon,
   MapPin,
   Moon,
   PanelLeftClose,
@@ -25,11 +18,6 @@ import * as React from "react";
 
 import { GeodeticInputContainer } from "../components/geodeticInput/";
 import { MapContainer } from "../components/map/";
-import { MarkerInputContainer } from "../components/markerinput";
-import { MeshcodesInputContainer } from "../components/meshcodeinput/index";
-import { MeshDetailsContainer } from "../components/meshdetails";
-import { MeshToggleContainer } from "../components/meshtoggle/";
-import { TileToggleContainer } from "../components/tileToggle";
 import { useUrlSync } from "../hooks";
 import { useColorModeStore } from "../stores/useColorModeStore";
 import { useGeodeticInputStore } from "../stores/useGeodeticInputStore";
@@ -37,6 +25,60 @@ import { useMarkerInputStore } from "../stores/useMarkerInputStore";
 import { useMeshcodesInputStore } from "../stores/useMeshcodesInputStore";
 import { useMeshToggleStore } from "../stores/useMeshToggleStore";
 import { useTileToggleStore } from "../stores/useTileToggleStore";
+
+const TileToggleContainer = React.lazy(() =>
+  import("../components/tileToggle").then((m) => ({ default: m.TileToggleContainer })),
+);
+const MeshToggleContainer = React.lazy(() =>
+  import("../components/meshtoggle/").then((m) => ({ default: m.MeshToggleContainer })),
+);
+const MarkerInputContainer = React.lazy(() =>
+  import("../components/markerinput").then((m) => ({ default: m.MarkerInputContainer })),
+);
+const MeshcodesInputContainer = React.lazy(() =>
+  import("../components/meshcodeinput/index").then((m) => ({
+    default: m.MeshcodesInputContainer,
+  })),
+);
+const MeshDetailsContainer = React.lazy(() =>
+  import("../components/meshdetails").then((m) => ({ default: m.MeshDetailsContainer })),
+);
+
+type Tone = "brand" | "accent";
+
+type SectionProps = {
+  value: string;
+  title: string;
+  icon: LucideIcon;
+  tone: Tone;
+  isActive: boolean;
+  badge: React.ReactNode;
+  children: React.ReactNode;
+};
+
+function SidebarSection(props: SectionProps) {
+  const Icon = props.icon;
+  return (
+    <Collapsible
+      value={props.value}
+      className="wm-section"
+      data-tone={props.tone}
+      trigger={
+        <span className="wm-section-trigger">
+          <span className="wm-section-icon" data-tone={props.tone} data-active={props.isActive}>
+            <Icon size={14} aria-hidden="true" />
+          </span>
+          <span className="wm-section-title">{props.title}</span>
+          {props.badge}
+        </span>
+      }
+    >
+      <div className="wm-section-content">
+        <React.Suspense fallback={null}>{props.children}</React.Suspense>
+      </div>
+    </Collapsible>
+  );
+}
 
 export function AppContainer() {
   useUrlSync();
@@ -79,364 +121,128 @@ export function AppContainer() {
   };
 
   return (
-    <Flex h="100dvh" w="100vw" overflow="hidden" bg="bg.canvas">
+    <div className="wm-app">
       {sidebarOpen && (
-        <Box
-          as="aside"
-          w="340px"
-          minW="300px"
-          flexShrink={0}
-          h="full"
-          display="flex"
-          flexDirection="column"
-          borderRightWidth="1px"
-          borderColor="border"
-          bg="bg.canvas"
-          zIndex={10}
-          shadow="sm"
-        >
-          <Flex
-            px={4}
-            py={3}
-            align="center"
-            justify="space-between"
-            borderBottomWidth="1px"
-            borderColor="border"
-            bg="bg.panel"
-          >
-            <HStack gap={2.5}>
-              <Flex
-                boxSize="34px"
-                rounded="xl"
-                align="center"
-                justify="center"
-                bg="brand.subtle"
-                borderWidth="1px"
-                borderColor="brand.muted"
-                flexShrink={0}
-              >
-                <Image src="/images/logo.png" alt="wafflemap" boxSize="22px" />
-              </Flex>
-              <Box lineHeight="1.15">
-                <Text fontSize="md" fontWeight="700" letterSpacing="-0.02em" color="fg">
-                  wafflemap
-                </Text>
-                <Text fontSize="2xs" fontWeight="500" color="fg.muted">
-                  Mesh Code Studio
-                </Text>
-              </Box>
-            </HStack>
+        <aside className="wm-sidebar">
+          <header className="wm-sidebar-header">
+            <div className="wm-brand">
+              <span className="wm-logo">
+                <img src="/images/logo.png" alt="wafflemap" width={22} height={22} />
+              </span>
+              <span className="wm-brand-text">
+                <span className="wm-brand-name">wafflemap</span>
+                <span className="wm-brand-tagline">Mesh Code Studio</span>
+              </span>
+            </div>
 
-            <HStack gap={1}>
+            <div className="wm-row-1">
               <IconButton
-                aria-label="Copy shareable URL"
-                title="Copy shareable URL"
-                size="xs"
+                label="Copy shareable URL"
+                tooltip="Copy shareable URL"
+                size="sm"
                 variant="ghost"
-                rounded="lg"
-                color={urlCopied ? "success.600" : "fg.muted"}
+                icon={urlCopied ? <Check size={15} className="wm-success" /> : <Share2 size={15} />}
                 onClick={handleCopyShareUrl}
-              >
-                {urlCopied ? <Check size={15} /> : <Share2 size={15} />}
-              </IconButton>
+              />
               <IconButton
-                aria-label={colorMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                title={colorMode === "dark" ? "Light mode" : "Dark mode"}
-                size="xs"
+                label={colorMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                tooltip={colorMode === "dark" ? "Light mode" : "Dark mode"}
+                size="sm"
                 variant="ghost"
-                rounded="lg"
-                color="fg.muted"
+                icon={colorMode === "dark" ? <Sun size={15} /> : <Moon size={15} />}
                 onClick={toggleColorMode}
-              >
-                {colorMode === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-              </IconButton>
+              />
               <IconButton
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
-                size="xs"
+                label="Collapse sidebar"
+                tooltip="Collapse sidebar"
+                size="sm"
                 variant="ghost"
-                rounded="lg"
-                color="fg.muted"
+                icon={<PanelLeftClose size={15} />}
                 onClick={() => setSidebarOpen(false)}
-              >
-                <PanelLeftClose size={15} />
-              </IconButton>
-            </HStack>
-          </Flex>
+              />
+            </div>
+          </header>
 
-          <Box flex="1" overflowY="auto" px={3} py={3}>
-            <Stack gap={3}>
-              <GeodeticInputContainer />
+          <div className="wm-sidebar-body">
+            <GeodeticInputContainer />
 
-              <Accordion.Root
-                collapsible
-                variant="plain"
-                display="flex"
-                flexDirection="column"
-                gap={2}
-              >
-                <Accordion.Item
+            <div className="wm-sections">
+              <CollapsibleGroup type="single">
+                <SidebarSection
                   value="tile-grid"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border"
-                  bg="bg.panel"
-                  overflow="hidden"
-                  transition="border-color 150ms ease, box-shadow 150ms ease"
-                  _hover={{ borderColor: "primary.300" }}
+                  title="Tile Grid"
+                  icon={Grid3x3}
+                  tone="brand"
+                  isActive={enableTileGrid}
+                  badge={enableTileGrid && <Badge variant="blue" label="ON" />}
                 >
-                  <Accordion.ItemTrigger
-                    px={3}
-                    py={2.5}
-                    cursor="pointer"
-                    _hover={{ bg: "bg.subtle" }}
-                  >
-                    <HStack flex="1" gap={2.5}>
-                      <Flex
-                        boxSize="26px"
-                        rounded="lg"
-                        align="center"
-                        justify="center"
-                        bg={enableTileGrid ? "brand.muted" : "bg.muted"}
-                        color={enableTileGrid ? "brand.fg" : "fg.muted"}
-                      >
-                        <Grid3x3 size={14} />
-                      </Flex>
-                      <Text fontSize="sm" fontWeight="600" color="fg">
-                        Tile Grid
-                      </Text>
-                      {enableTileGrid && (
-                        <Badge
-                          size="xs"
-                          variant="subtle"
-                          colorPalette="primary"
-                          rounded="full"
-                          px={1.5}
-                        >
-                          ON
-                        </Badge>
-                      )}
-                    </HStack>
-                    <Accordion.ItemIndicator color="fg.muted" />
-                  </Accordion.ItemTrigger>
-                  <Accordion.ItemContent px={3} pb={3} pt={1}>
-                    <TileToggleContainer id="tileToggle" />
-                  </Accordion.ItemContent>
-                </Accordion.Item>
+                  <TileToggleContainer id="tileToggle" />
+                </SidebarSection>
 
-                <Accordion.Item
+                <SidebarSection
                   value="mesh-grid"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border"
-                  bg="bg.panel"
-                  overflow="hidden"
-                  transition="border-color 150ms ease, box-shadow 150ms ease"
-                  _hover={{ borderColor: "secondary.300" }}
+                  title="Mesh Grid"
+                  icon={Layers}
+                  tone="accent"
+                  isActive={enableMeshGrid}
+                  badge={enableMeshGrid && <Badge variant="purple" label="ON" />}
                 >
-                  <Accordion.ItemTrigger
-                    px={3}
-                    py={2.5}
-                    cursor="pointer"
-                    _hover={{ bg: "bg.subtle" }}
-                  >
-                    <HStack flex="1" gap={2.5}>
-                      <Flex
-                        boxSize="26px"
-                        rounded="lg"
-                        align="center"
-                        justify="center"
-                        bg={enableMeshGrid ? "accent.muted" : "bg.muted"}
-                        color={enableMeshGrid ? "accent.fg" : "fg.muted"}
-                      >
-                        <Layers size={14} />
-                      </Flex>
-                      <Text fontSize="sm" fontWeight="600" color="fg">
-                        Mesh Grid
-                      </Text>
-                      {enableMeshGrid && (
-                        <Badge
-                          size="xs"
-                          variant="subtle"
-                          colorPalette="secondary"
-                          rounded="full"
-                          px={1.5}
-                        >
-                          ON
-                        </Badge>
-                      )}
-                    </HStack>
-                    <Accordion.ItemIndicator color="fg.muted" />
-                  </Accordion.ItemTrigger>
-                  <Accordion.ItemContent px={3} pb={3} pt={1}>
-                    <MeshToggleContainer id="meshToggle" />
-                  </Accordion.ItemContent>
-                </Accordion.Item>
+                  <MeshToggleContainer id="meshToggle" />
+                </SidebarSection>
 
-                <Accordion.Item
+                <SidebarSection
                   value="marker"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border"
-                  bg="bg.panel"
-                  overflow="hidden"
-                  transition="border-color 150ms ease, box-shadow 150ms ease"
-                  _hover={{ borderColor: "primary.300" }}
+                  title="Marker"
+                  icon={MapPin}
+                  tone="brand"
+                  isActive={markerCount > 0}
+                  badge={markerCount > 0 && <Badge variant="info" label={markerCount} />}
                 >
-                  <Accordion.ItemTrigger
-                    px={3}
-                    py={2.5}
-                    cursor="pointer"
-                    _hover={{ bg: "bg.subtle" }}
-                  >
-                    <HStack flex="1" gap={2.5}>
-                      <Flex
-                        boxSize="26px"
-                        rounded="lg"
-                        align="center"
-                        justify="center"
-                        bg={markerCount > 0 ? "brand.muted" : "bg.muted"}
-                        color={markerCount > 0 ? "brand.fg" : "fg.muted"}
-                      >
-                        <MapPin size={14} />
-                      </Flex>
-                      <Text fontSize="sm" fontWeight="600" color="fg">
-                        Marker
-                      </Text>
-                      {markerCount > 0 && (
-                        <Badge
-                          size="xs"
-                          variant="solid"
-                          colorPalette="primary"
-                          rounded="full"
-                          px={1.5}
-                          fontFamily="mono"
-                        >
-                          {markerCount}
-                        </Badge>
-                      )}
-                    </HStack>
-                    <Accordion.ItemIndicator color="fg.muted" />
-                  </Accordion.ItemTrigger>
-                  <Accordion.ItemContent px={3} pb={3} pt={1}>
-                    <MarkerInputContainer id="markerInput" />
-                  </Accordion.ItemContent>
-                </Accordion.Item>
+                  <MarkerInputContainer id="markerInput" />
+                </SidebarSection>
 
-                <Accordion.Item
+                <SidebarSection
                   value="mesh-code"
-                  rounded="xl"
-                  borderWidth="1px"
-                  borderColor="border"
-                  bg="bg.panel"
-                  overflow="hidden"
-                  transition="border-color 150ms ease, box-shadow 150ms ease"
-                  _hover={{ borderColor: "primary.300" }}
+                  title="Mesh Code"
+                  icon={Hash}
+                  tone="brand"
+                  isActive={meshcodeCount > 0}
+                  badge={meshcodeCount > 0 && <Badge variant="info" label={meshcodeCount} />}
                 >
-                  <Accordion.ItemTrigger
-                    px={3}
-                    py={2.5}
-                    cursor="pointer"
-                    _hover={{ bg: "bg.subtle" }}
-                  >
-                    <HStack flex="1" gap={2.5}>
-                      <Flex
-                        boxSize="26px"
-                        rounded="lg"
-                        align="center"
-                        justify="center"
-                        bg={meshcodeCount > 0 ? "brand.muted" : "bg.muted"}
-                        color={meshcodeCount > 0 ? "brand.fg" : "fg.muted"}
-                      >
-                        <Hash size={14} />
-                      </Flex>
-                      <Text fontSize="sm" fontWeight="600" color="fg">
-                        Mesh Code
-                      </Text>
-                      {meshcodeCount > 0 && (
-                        <Badge
-                          size="xs"
-                          variant="solid"
-                          colorPalette="primary"
-                          rounded="full"
-                          px={1.5}
-                          fontFamily="mono"
-                        >
-                          {meshcodeCount}
-                        </Badge>
-                      )}
-                    </HStack>
-                    <Accordion.ItemIndicator color="fg.muted" />
-                  </Accordion.ItemTrigger>
-                  <Accordion.ItemContent px={3} pb={3} pt={1}>
-                    <Stack gap={3}>
-                      <MeshcodesInputContainer id="meshCodeInput" />
-                      <MeshDetailsContainer />
-                    </Stack>
-                  </Accordion.ItemContent>
-                </Accordion.Item>
-              </Accordion.Root>
-            </Stack>
-          </Box>
-        </Box>
+                  <div className="wm-stack-3">
+                    <MeshcodesInputContainer id="meshCodeInput" />
+                    <MeshDetailsContainer />
+                  </div>
+                </SidebarSection>
+              </CollapsibleGroup>
+            </div>
+          </div>
+        </aside>
       )}
 
-      <Box as="main" flex="1" position="relative" h="full">
+      <main className="wm-main">
         {!sidebarOpen && (
-          <IconButton
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            position="absolute"
-            top={3}
-            left={14}
-            zIndex={1000}
-            size="sm"
-            rounded="xl"
-            bg="bg.panel"
-            color="fg"
-            borderWidth="1px"
-            borderColor="border"
-            shadow="md"
-            onClick={() => setSidebarOpen(true)}
-          >
-            <PanelLeftOpen size={16} />
-          </IconButton>
+          <div className="wm-expand">
+            <IconButton
+              label="Expand sidebar"
+              tooltip="Expand sidebar"
+              elevation="med"
+              icon={<PanelLeftOpen size={16} />}
+              onClick={() => setSidebarOpen(true)}
+            />
+          </div>
         )}
 
         <MapContainer />
 
-        <HStack
-          position="absolute"
-          bottom={3}
-          left={3}
-          zIndex={500}
-          pointerEvents="none"
-          px={3}
-          py={1.5}
-          rounded="full"
-          bg={colorMode === "dark" ? "rgba(17, 24, 39, 0.84)" : "rgba(255, 255, 255, 0.86)"}
-          backdropFilter="blur(12px)"
-          borderWidth="1px"
-          borderColor="border"
-          shadow="sm"
-          gap={2}
-          fontSize="xs"
-        >
-          <Text fontFamily="mono" fontWeight="600" color="brand.fg">
-            {datum}
-          </Text>
-          <Text color="fg.subtle">·</Text>
-          <Text fontFamily="mono" color="fg.muted">
-            {unit}
-          </Text>
-          <Text color="fg.subtle" display={{ base: "none", md: "inline" }}>
-            ·
-          </Text>
-          <Text color="fg.muted" display={{ base: "none", md: "inline" }}>
-            Right-click map to inspect mesh scales
-          </Text>
-        </HStack>
-      </Box>
-    </Flex>
+        <div className="wm-hud">
+          <span className="wm-mono wm-hud-datum">{datum}</span>
+          <span className="wm-hud-sep">·</span>
+          <span className="wm-mono wm-hud-unit">{unit}</span>
+          <span className="wm-hud-sep wm-md-only">·</span>
+          <span className="wm-hud-hint wm-md-only">Right-click map to inspect mesh scales</span>
+        </div>
+      </main>
+    </div>
   );
 }

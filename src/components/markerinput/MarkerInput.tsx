@@ -1,4 +1,6 @@
-import { Box, Button, Field, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { Plus, Trash2, X } from "lucide-react";
 import type * as React from "react";
 import type { LatLng } from "../../domain/calculateMesh";
@@ -15,106 +17,79 @@ export type Props = {
   onRemoveMarkerClicked?: (index: number) => void;
 };
 
+function createRowKeys(positions: LatLng[]): string[] {
+  const seen = new Map<string, number>();
+  return positions.map((pos) => {
+    const baseKey = `${pos.lat}-${pos.lng}`;
+    const occurrence = seen.get(baseKey) ?? 0;
+    seen.set(baseKey, occurrence + 1);
+    return `${baseKey}-${occurrence}`;
+  });
+}
+
 export function MarkerInput(props: Props) {
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      props.onPutMarkerClicked();
-    }
-  };
+  const positions = props.positions ?? [];
+  const keys = createRowKeys(positions);
 
   return (
-    <Stack gap={2.5}>
-      <Field.Root id={props.id} invalid={props.errorMessage !== ""}>
-        <Stack gap={2} w="full">
-          <Input
+    <div className="wm-stack-2-5">
+      <div className="wm-stack-2">
+        <TextInput
+          id={props.id}
+          label="Marker coordinates"
+          isLabelHidden
+          size="sm"
+          controlClassName="wm-mono-input"
+          onChange={(_, e) => props.handleLatLangStringChanged(e)}
+          onEnter={props.onPutMarkerClicked}
+          placeholder="lat,lng"
+          value={props.latLngString}
+          status={
+            props.errorMessage !== "" ? { type: "error", message: props.errorMessage } : undefined
+          }
+          statusVariant="detached"
+          width="100%"
+        />
+        <div className="wm-row-2">
+          <Button
+            label="Put"
             size="sm"
-            rounded="lg"
-            bg="bg.subtle"
-            fontFamily="mono"
-            fontSize="xs"
-            onChange={props.handleLatLangStringChanged}
-            onKeyDown={handleKeyDown}
-            placeholder="lat,lng"
-            value={props.latLngString}
+            variant="primary"
+            icon={<Plus size={14} />}
+            width="100%"
+            onClick={props.onPutMarkerClicked}
           />
-          <HStack gap={2} w="full">
-            <Button
-              size="sm"
-              flex="1"
-              rounded="lg"
-              colorPalette="primary"
-              variant="solid"
-              onClick={props.onPutMarkerClicked}
-            >
-              <Plus size={14} />
-              Put
-            </Button>
-            <Button
-              size="sm"
-              flex="1"
-              rounded="lg"
-              colorPalette="neutral"
-              variant="outline"
-              onClick={props.onRemoveAllMarkersClicked}
-            >
-              <Trash2 size={14} />
-              Remove
-            </Button>
-          </HStack>
-        </Stack>
-        <Field.ErrorText fontSize="xs" mt={1}>
-          {props.errorMessage}
-        </Field.ErrorText>
-      </Field.Root>
+          <Button
+            label="Remove"
+            size="sm"
+            variant="secondary"
+            icon={<Trash2 size={14} />}
+            width="100%"
+            onClick={props.onRemoveAllMarkersClicked}
+          />
+        </div>
+      </div>
 
-      {props.positions && props.positions.length > 0 && (
-        <Stack gap={1} maxH="140px" overflowY="auto" pt={1}>
-          {(() => {
-            const seen = new Map<string, number>();
-            return props.positions.map((pos, idx) => {
-              const baseKey = `${pos.lat}-${pos.lng}`;
-              const occurrence = seen.get(baseKey) ?? 0;
-              seen.set(baseKey, occurrence + 1);
-              return (
-                <HStack
-                  key={`${baseKey}-${occurrence}`}
-                  px={2.5}
-                  py={1.5}
-                  rounded="lg"
-                  bg="bg.subtle"
-                  borderWidth="1px"
-                  borderColor="border.muted"
-                  justify="space-between"
-                >
-                  <Box>
-                    <Text
-                      fontSize="xs"
-                      fontFamily="mono"
-                      fontVariantNumeric="tabular-nums"
-                      color="fg"
-                    >
-                      {round(pos.lat, 5)}, {round(pos.lng, 5)}
-                    </Text>
-                  </Box>
-                  {props.onRemoveMarkerClicked && (
-                    <IconButton
-                      aria-label="Delete marker"
-                      size="2xs"
-                      variant="ghost"
-                      rounded="md"
-                      color="fg.muted"
-                      onClick={() => props.onRemoveMarkerClicked?.(idx)}
-                    >
-                      <X size={12} />
-                    </IconButton>
-                  )}
-                </HStack>
-              );
-            });
-          })()}
-        </Stack>
+      {positions.length > 0 && (
+        <ul className="wm-marker-list">
+          {positions.map((pos, idx) => (
+            <li key={keys[idx]} className="wm-marker-item">
+              <span className="wm-mono wm-tabular">
+                {round(pos.lat, 5)}, {round(pos.lng, 5)}
+              </span>
+              {props.onRemoveMarkerClicked && (
+                <IconButton
+                  label="Delete marker"
+                  size="sm"
+                  variant="ghost"
+                  icon={<X size={12} />}
+                  onClick={() => props.onRemoveMarkerClicked?.(idx)}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-    </Stack>
+    </div>
   );
 }

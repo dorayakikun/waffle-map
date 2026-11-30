@@ -37,33 +37,35 @@
     "node": ">=22.12.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@astryxdesign/cli": "0.7.17",
+    "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
-    "@types/leaflet": "^1.9.22",
-    "@types/node": "^24.0.0",
-    "@types/react": "^19.3.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
     "fast-check": "^4.11.0",
     "jsdom": "^31.0.1",
-    "oxc-parser": "^0.159.0",
+    "oxc-parser": "^0.160.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.38.0",
-    "@emotion/react": "^11.14.0",
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
     "@resvg/resvg-js": "^2.6.2",
+    "@stylexjs/stylex": "0.19.2",
     "leaflet": "^1.9.4",
-    "lucide-react": "^1.77.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
-    "waffle-map-mesh-calculator-basic": "github:dorayakikun/waffle-map-mesh-calculator-basic#ee66cc18785d308390b8ed1c2dd0d553ac93528a",
+    "waffle-map-mesh-calculator-basic": "github:dorayakikun/waffle-map-mesh-calculator-basic#04a7977add3b79d73b06f7b65427d3389099a397",
     "zustand": "^5.1.0"
   }
 }

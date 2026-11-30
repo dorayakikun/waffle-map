@@ -1,0 +1,78 @@
+:root {
+  --wm-primary-50: #eef2ff;
+  --wm-primary-100: #e0e7ff;
+  --wm-primary-200: #c7d2fe;
+  --wm-primary-300: #a5b4fc;
+  --wm-primary-400: #818cf8;
+  --wm-primary-500: #6366f1;
+  --wm-primary-600: #4f46e5;
+  --wm-primary-700: #4338ca;
+  --wm-primary-800: #3730a3;
+  --wm-primary-900: #312e81;
+  --wm-primary-950: #1e1b4b;
+
+  --wm-secondary-50: #faf5ff;
+  --wm-secondary-100: #f3e8ff;
+  --wm-secondary-300: #d8b4fe;
+  --wm-secondary-500: #a855f7;
+  --wm-secondary-700: #7e22ce;
+  --wm-secondary-900: #581c87;
+  --wm-secondary-950: #3b0764;
+
+  --wm-error-50: #fef2f2;
+  --wm-error-300: #fca5a5;
+  --wm-error-600: #dc2626;
+  --wm-error-900: #7f1d1d;
+
+  --wm-success-600: #16a34a;
+
+  --wm-neutral-50: #f9fafb;
+  --wm-neutral-100: #f3f4f6;
+  --wm-neutral-200: #e5e7eb;
+  --wm-neutral-300: #d1d5db;
+  --wm-neutral-400: #9ca3af;
+  --wm-neutral-500: #6b7280;
+  --wm-neutral-600: #4b5563;
+  --wm-neutral-700: #374151;
+  --wm-neutral-800: #1f2937;
+  --wm-neutral-900: #111827;
+  --wm-neutral-950: #030712;
+
+  --wm-font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --wm-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-astryx-theme] {
+  --wm-bg-canvas: light-dark(var(--wm-neutral-50), var(--wm-neutral-950));
+  --wm-bg-panel: light-dark(#ffffff, var(--wm-neutral-900));
+  --wm-bg-subtle: light-dark(var(--wm-neutral-50), var(--wm-neutral-800));
+  --wm-bg-muted: light-dark(var(--wm-neutral-100), var(--wm-neutral-800));
+  --wm-fg: light-dark(var(--wm-neutral-900), var(--wm-neutral-50));
+  --wm-fg-muted: light-dark(var(--wm-neutral-600), var(--wm-neutral-400));
+  --wm-fg-subtle: var(--wm-neutral-500);
+  --wm-border: light-dark(var(--wm-neutral-200), var(--wm-neutral-800));
+  --wm-border-muted: light-dark(var(--wm-neutral-100), var(--wm-neutral-800));
+  --wm-brand-fg: light-dark(var(--wm-primary-700), var(--wm-primary-300));
+  --wm-brand-muted: light-dark(var(--wm-primary-100), var(--wm-primary-900));
+  --wm-brand-subtle: light-dark(var(--wm-primary-50), var(--wm-primary-950));
+  --wm-accent-fg: light-dark(var(--wm-secondary-700), var(--wm-secondary-300));
+  --wm-accent-muted: light-dark(var(--wm-secondary-100), var(--wm-secondary-900));
+  --wm-success: var(--wm-success-600);
+
+  --font-family-body: var(--wm-font-body);
+  --font-family-heading: var(--wm-font-body);
+  --font-family-code: var(--wm-font-mono);
+  --color-accent: light-dark(var(--wm-primary-600), var(--wm-primary-500));
+  --color-accent-muted: light-dark(var(--wm-primary-100), var(--wm-primary-900));
+  --color-on-accent: #ffffff;
+  --color-info: var(--wm-primary-600);
+  --color-on-info: #ffffff;
+  --color-text-accent: var(--wm-brand-fg);
+  --color-icon-accent: var(--wm-brand-fg);
+  --color-background-body: var(--wm-bg-canvas);
+  --color-background-surface: var(--wm-bg-panel);
+  --color-background-card: var(--wm-bg-panel);
+  --color-text-primary: var(--wm-fg);
+  --color-text-secondary: var(--wm-fg-muted);
+  --color-border: var(--wm-border);
+}

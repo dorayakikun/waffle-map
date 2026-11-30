@@ -1,4 +1,5 @@
-import { Badge, Box, HStack, IconButton, List, Text } from "@chakra-ui/react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { Check, ClipboardCopy, Crosshair } from "lucide-react";
 import * as React from "react";
 import { Popup } from "react-leaflet";
@@ -36,31 +37,16 @@ function CopyableListItem({ text, copyValue }: { text: string; copyValue: string
   };
 
   return (
-    <List.Item listStyleType="none">
-      <HStack
-        justify="space-between"
-        gap={3}
-        px={2}
-        py={1}
-        rounded="md"
-        transition="background-color 120ms ease"
-        _hover={{ bg: "bg.muted" }}
-      >
-        <Text fontSize="xs" fontFamily="mono" fontVariantNumeric="tabular-nums" color="fg" m={0}>
-          {text}
-        </Text>
-        <IconButton
-          aria-label="Copy to clipboard"
-          size="2xs"
-          variant="ghost"
-          rounded="md"
-          color={copied ? "success.600" : "fg.muted"}
-          onClick={handleCopy}
-        >
-          {copied ? <Check size={13} /> : <ClipboardCopy size={13} />}
-        </IconButton>
-      </HStack>
-    </List.Item>
+    <li className="wm-copy-item">
+      <span className="wm-mono wm-tabular">{text}</span>
+      <IconButton
+        label="Copy to clipboard"
+        size="sm"
+        variant="ghost"
+        icon={copied ? <Check size={13} className="wm-success" /> : <ClipboardCopy size={13} />}
+        onClick={handleCopy}
+      />
+    </li>
   );
 }
 
@@ -95,47 +81,22 @@ type Props = {
 export function CoordPopupLayer(props: Props) {
   return (
     <Popup position={props.position}>
-      <Box
-        w="full"
-        bg="bg.panel"
-        color="fg"
-        rounded="xl"
-        borderWidth="1px"
-        borderColor="border"
-        overflow="hidden"
-      >
-        <HStack
-          px={3.5}
-          py={2.5}
-          pr={9}
-          justify="space-between"
-          bg="bg.subtle"
-          borderBottomWidth="1px"
-          borderColor="border"
-        >
-          <HStack gap={1.5}>
-            <Box color="brand.fg">
-              <Crosshair size={14} />
-            </Box>
-            <Text fontSize="xs" fontWeight="700" color="fg" m={0}>
-              Scales
-            </Text>
-          </HStack>
-          <Badge size="xs" variant="subtle" colorPalette="primary" rounded="full" fontFamily="mono">
-            {props.datum} · {props.unit}
-          </Badge>
-        </HStack>
-
-        <Box px={2} py={2}>
-          <List.Root gap={0.5} m={0}>
-            <CopyableListItem
-              text={props.positionDescription}
-              copyValue={`${props.position.lat},${props.position.lng}`}
-            />
-            {createScaleCardContents(props.datum, props.position)}
-          </List.Root>
-        </Box>
-      </Box>
+      <div className="wm-popup">
+        <header className="wm-popup-header">
+          <span className="wm-row-1-5">
+            <Crosshair size={14} className="wm-brand-fg" aria-hidden="true" />
+            <span className="wm-popup-title">Scales</span>
+          </span>
+          <Badge variant="blue" label={`${props.datum} · ${props.unit}`} />
+        </header>
+        <ul className="wm-popup-list">
+          <CopyableListItem
+            text={props.positionDescription}
+            copyValue={`${props.position.lat},${props.position.lng}`}
+          />
+          {createScaleCardContents(props.datum, props.position)}
+        </ul>
+      </div>
     </Popup>
   );
 }

@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import { useMapEvents } from "react-leaflet";
 import type { LatLng } from "../../domain/calculateMesh";
 import {
@@ -8,7 +8,10 @@ import {
 import { round } from "../../domain/roundPoint";
 import { useCoordPopupStore } from "../../stores/useCoordPopupStore";
 import { useGeodeticInputStore } from "../../stores/useGeodeticInputStore";
-import { CoordPopupLayer } from "./CoordPopupLayer";
+
+const CoordPopupLayer = React.lazy(() =>
+  import("./CoordPopupLayer").then((m) => ({ default: m.CoordPopupLayer })),
+);
 
 function createPositionDescription(datum: string, unit: string, latLng?: LatLng): string {
   if (latLng == null) {
@@ -32,11 +35,13 @@ export function CoordPopupLayerContainer(): React.ReactElement | null {
   });
 
   return position === undefined ? null : (
-    <CoordPopupLayer
-      position={position}
-      datum={datum}
-      unit={unit}
-      positionDescription={positionDescription}
-    />
+    <React.Suspense fallback={null}>
+      <CoordPopupLayer
+        position={position}
+        datum={datum}
+        unit={unit}
+        positionDescription={positionDescription}
+      />
+    </React.Suspense>
   );
 }

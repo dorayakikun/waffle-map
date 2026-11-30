@@ -1,5 +1,8 @@
-import { Box, Button, Heading, Text, VStack } from "@chakra-ui/react";
 import * as React from "react";
+
+const ErrorFallback = React.lazy(() =>
+  import("./ErrorFallback").then((m) => ({ default: m.ErrorFallback })),
+);
 
 type Props = {
   children: React.ReactNode;
@@ -36,19 +39,12 @@ export class ErrorBoundary extends React.Component<Props, State> {
       }
 
       return (
-        <Box p={4} bg="red.50" _dark={{ bg: "red.900" }} borderRadius="md">
-          <VStack gap={2} align="start">
-            <Heading size="md" color="red.600" _dark={{ color: "red.300" }}>
-              Something went wrong
-            </Heading>
-            <Text color="neutral.700" _dark={{ color: "neutral.300" }}>
-              {this.state.error?.message ?? "An unexpected error occurred"}
-            </Text>
-            <Button colorPalette="red" size="sm" onClick={this.handleReset}>
-              Try again
-            </Button>
-          </VStack>
-        </Box>
+        <React.Suspense fallback={null}>
+          <ErrorFallback
+            message={this.state.error?.message ?? "An unexpected error occurred"}
+            onReset={this.handleReset}
+          />
+        </React.Suspense>
       );
     }
 
