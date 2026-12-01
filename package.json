@@ -65,7 +65,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
-    "waffle-map-mesh-calculator-basic": "github:dorayakikun/waffle-map-mesh-calculator-basic#04a7977add3b79d73b06f7b65427d3389099a397",
+    "waffle-map-mesh-calculator-basic": "github:dorayakikun/waffle-map-mesh-calculator-basic#8e3242ea7121dc8ab2c8482f930cecdd4e5dba8c",
     "zustand": "^5.1.0"
   }
 }
