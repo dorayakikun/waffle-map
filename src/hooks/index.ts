@@ -1,2 +1,2 @@
-export { useDebouncedCallback, useDebouncedValue, useThrottledValue } from "./useDebouncedValue";
+export { useDebouncedCallback } from "./useDebouncedValue";
 export { useUrlSync } from "./useUrlSync";

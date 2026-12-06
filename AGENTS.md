@@ -65,7 +65,7 @@ src/
 │   └── userinputmeshlayer/ # User-entered mesh code layer
 ├── domain/               # Domain logic (mesh calculations, datum/unit conversion)
 ├── errors/               # Typed error definitions and messages
-├── hooks/                # Custom hooks (useUrlSync, useDebouncedValue)
+├── hooks/                # Custom hooks (useUrlSync, useDebouncedCallback)
 ├── og/                   # Dynamic OGP SVG/PNG rendering, GSI Pale tiles, fonts
 ├── pages/                # Main AppContainer layout
 ├── stores/               # Zustand v5 state stores
@@ -73,7 +73,7 @@ src/
 ├── theme/                # Astryx theme customization
 │   ├── tokens.css        # Brand palette, semantic CSS variables, Astryx token overrides
 │   └── constants.ts      # Leaflet color constants
-├── types/                # Shared TypeScript types (Result, branded types, state)
+├── types/                # Shared TypeScript types (Result, Datum, Unit, Separator)
 ├── utils/                # Utility functions (URL parsing/formatting)
 └── index.tsx             # Application entry point
 

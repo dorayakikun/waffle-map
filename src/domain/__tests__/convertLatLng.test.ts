@@ -11,52 +11,46 @@ import {
   convertLatLngToTokyoIfNeeded,
   convertLatLngToWGS84,
   convertLatLngToWGS84IfNeeded,
-  createLatLng,
   safeCreateLatLng,
 } from "../convertLatLng";
 
-test("Should throw an error when invalidValue", () => {
+test("Should return a format error when the coordinate string is invalid", () => {
   const testcases = [
-    {
-      errorValue: "LatLng",
-      expectedValueMessage: "Expected: lat,lng",
-      latLng: "1",
-    },
-    {
-      errorValue: "lat",
-      expectedValueMessage: "Only numbers are acceptable.",
-      latLng: "a,135",
-    },
-    {
-      errorValue: "lng",
-      expectedValueMessage: "Only numbers are acceptable.",
-      latLng: "35,b",
-    },
+    { latLng: "1", field: "latLng", value: "1", expectedFormat: "lat,lng" },
+    { latLng: "a,135", field: "lat", value: "a", expectedFormat: "number" },
+    { latLng: "35,b", field: "lng", value: "b", expectedFormat: "number" },
   ];
 
   for (const testcase of testcases) {
-    expect(() =>
-      createLatLng(testcase.latLng, "degree"),
-    ).toThrow(`Unexpected ${testcase.errorValue} found.
-${testcase.expectedValueMessage}
-Actual: ${testcase.latLng}`);
+    const result = safeCreateLatLng(testcase.latLng, "degree");
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect(result.error).toEqual({
+        code: "LATLNG_FORMAT_ERROR",
+        field: testcase.field,
+        value: testcase.value,
+        expectedFormat: testcase.expectedFormat,
+      });
+    }
   }
 });
 
 const latLngStringDegree = "35,139";
 const latLngStringMellisec = "126000000,500400000";
 test("Should return degree LatLng", () => {
-  expect(createLatLng(latLngStringDegree, "degree")).toEqual({
-    lat: 35,
-    lng: 139,
-  });
+  const result = safeCreateLatLng(latLngStringDegree, "degree");
+  expect(result.isOk()).toBe(true);
+  if (result.isOk()) {
+    expect(result.value).toEqual({ lat: 35, lng: 139 });
+  }
 });
 
 test("Should convert to degree LatLng", () => {
-  expect(createLatLng(latLngStringMellisec, "millisec")).toEqual({
-    lat: 35,
-    lng: 139,
-  });
+  const result = safeCreateLatLng(latLngStringMellisec, "millisec");
+  expect(result.isOk()).toBe(true);
+  if (result.isOk()) {
+    expect(result.value).toEqual({ lat: 35, lng: 139 });
+  }
 });
 
 const latLngDgree = { lat: 35, lng: 139 };
@@ -150,39 +144,60 @@ test("Should convert bounds to millisec if needed", () => {
 });
 
 test("Should parse negative latitude (southern hemisphere)", () => {
-  expect(createLatLng("-33.8688,151.2093", "degree")).toEqual({
-    lat: -33.8688,
-    lng: 151.2093,
-  });
+  const result = safeCreateLatLng("-33.8688,151.2093", "degree");
+  expect(result.isOk()).toBe(true);
+  if (result.isOk()) {
+    expect(result.value).toEqual({ lat: -33.8688, lng: 151.2093 });
+  }
 });
 
 test("Should parse negative longitude (western hemisphere)", () => {
-  expect(createLatLng("40.7128,-74.006", "degree")).toEqual({
-    lat: 40.7128,
-    lng: -74.006,
-  });
+  const result = safeCreateLatLng("40.7128,-74.006", "degree");
+  expect(result.isOk()).toBe(true);
+  if (result.isOk()) {
+    expect(result.value).toEqual({ lat: 40.7128, lng: -74.006 });
+  }
 });
 
 test("Should parse both negative coordinates", () => {
-  expect(createLatLng("-23.5505,-46.6333", "degree")).toEqual({
-    lat: -23.5505,
-    lng: -46.6333,
-  });
+  const result = safeCreateLatLng("-23.5505,-46.6333", "degree");
+  expect(result.isOk()).toBe(true);
+  if (result.isOk()) {
+    expect(result.value).toEqual({ lat: -23.5505, lng: -46.6333 });
+  }
 });
 
 test("Should parse zero and decimal coordinates with whitespace", () => {
-  expect(createLatLng(" 0 , 0.5 ", "degree")).toEqual({ lat: 0, lng: 0.5 });
-  expect(createLatLng("-0.25,10.05", "degree")).toEqual({ lat: -0.25, lng: 10.05 });
+  const zero = safeCreateLatLng(" 0 , 0.5 ", "degree");
+  expect(zero.isOk()).toBe(true);
+  if (zero.isOk()) expect(zero.value).toEqual({ lat: 0, lng: 0.5 });
+  const decimal = safeCreateLatLng("-0.25,10.05", "degree");
+  expect(decimal.isOk()).toBe(true);
+  if (decimal.isOk()) expect(decimal.value).toEqual({ lat: -0.25, lng: 10.05 });
 });
 
-test("Should reject invalid number patterns in createLatLng", () => {
-  expect(() => createLatLng("01,139", "degree")).toThrow(/Unexpected lat found/);
-  expect(() => createLatLng("35,01", "degree")).toThrow(/Unexpected lng found/);
-  expect(() => createLatLng("35.,139", "degree")).toThrow(/Unexpected lat found/);
-  expect(() => createLatLng("35,139.", "degree")).toThrow(/Unexpected lng found/);
-  expect(() => createLatLng("35,139,1", "degree")).toThrow(/Unexpected LatLng found/);
-  expect(() => createLatLng("35abc,139", "degree")).toThrow(/Unexpected lat found/);
-  expect(() => createLatLng("abc35,139", "degree")).toThrow(/Unexpected lat found/);
+test("Should reject invalid number patterns", () => {
+  const cases: Array<[string, string, string, string]> = [
+    ["01,139", "lat", "01", "number"],
+    ["35,01", "lng", "01", "number"],
+    ["35.,139", "lat", "35.", "number"],
+    ["35,139.", "lng", "139.", "number"],
+    ["35abc,139", "lat", "35abc", "number"],
+    ["abc35,139", "lat", "abc35", "number"],
+    ["35,139,1", "latLng", "35,139,1", "lat,lng"],
+  ];
+  for (const [input, field, value, expectedFormat] of cases) {
+    const result = safeCreateLatLng(input, "degree");
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect(result.error).toEqual({
+        code: "LATLNG_FORMAT_ERROR",
+        field,
+        value,
+        expectedFormat,
+      });
+    }
+  }
 });
 
 describe("safeCreateLatLng", () => {
