@@ -173,6 +173,6 @@ E2E tests use Playwright and are located in `e2e/tests/`. They import color cons
 - Use Biome for formatting and linting (not ESLint/Prettier)
 - Prefer TypeScript strict mode
 - Use the `--wm-*` / Astryx CSS variables for colors
-- Keep Leaflet color constants in sync with theme tokens
+- Keep Leaflet color constants in sync with theme tokens (`scripts/checks/check-theme-sync.mjs`)
 - E2E tests should import shared constants rather than hardcoding values
 - Keep `AGENTS.md` and `README.md` in sync with code changes and verify with `npm run check:docs`
