@@ -83,10 +83,6 @@ export function getInitializationError(): Error | null {
   return loadError;
 }
 
-export function isInitialized(): boolean {
-  return loadedCalculator !== null;
-}
-
 const meshCalculator: MeshCalculator = {
   get SCALES() {
     return getCalculator().SCALES;

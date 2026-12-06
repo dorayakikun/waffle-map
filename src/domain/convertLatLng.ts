@@ -2,20 +2,8 @@ import type { LatLngError } from "../errors";
 import { err, ok, type Result } from "../types/result";
 import type { Bounds, LatLng } from "./calculateMesh";
 
-function createFormatErrorMessage(name: string, value: string): string {
-  return `Unexpected ${name} found.
-Expected: lat,lng
-Actual: ${value}`;
-}
-
 function isNumber(str: string): boolean {
   return /^-?([1-9]\d*|0)(\.\d+)?$/.test(str);
-}
-
-function createNumberErrorMessage(name: string, value: string): string {
-  return `Unexpected ${name} found.
-Only numbers are acceptable.
-Actual: ${value}`;
 }
 
 function createDegreeLatLng(latString: string, lngString: string): LatLng {
@@ -30,27 +18,6 @@ function createMillisecLatLng(latString: string, lngString: string): LatLng {
     lat: Number.parseInt(latString, 10) / 3600000,
     lng: Number.parseInt(lngString, 10) / 3600000,
   };
-}
-
-export function createLatLng(latLng: string, unit: string): LatLng {
-  const latLngArray = latLng.split(",");
-
-  if (latLngArray.length !== 2) {
-    throw new Error(createFormatErrorMessage("LatLng", latLng));
-  }
-
-  const latString = latLngArray[0].trim();
-  const lngString = latLngArray[1].trim();
-  if (!isNumber(latString)) {
-    throw new Error(createNumberErrorMessage("lat", latLng));
-  }
-  if (!isNumber(lngString)) {
-    throw new Error(createNumberErrorMessage("lng", latLng));
-  }
-
-  return unit === "degree"
-    ? createDegreeLatLng(latString, lngString)
-    : createMillisecLatLng(latString, lngString);
 }
 
 export function safeCreateLatLng(latLng: string, unit: string): Result<LatLng, LatLngError> {

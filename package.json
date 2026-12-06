@@ -16,6 +16,7 @@
     "check:docs": "node scripts/check-docs-sync.mjs",
     "check:comments": "node scripts/check-no-comments.mjs",
     "check:tooling": "node scripts/check-tooling-coverage.mjs",
+    "check:all": "node scripts/run-checks.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",

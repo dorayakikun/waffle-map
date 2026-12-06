@@ -1,12 +1,5 @@
 export type PolyRing = readonly (readonly [lat: number, lng: number])[];
 
-export const JAPAN_BOUNDS = {
-  minLat: 24.0,
-  maxLat: 45.8,
-  minLng: 122.8,
-  maxLng: 146.2,
-} as const;
-
 export const JAPAN_OUTLINE_POLYGONS: readonly PolyRing[] = [
   [
     [45.52, 141.93],

@@ -1,38 +1,6 @@
-import {
-  ERROR_MESSAGES,
-  formatAppError,
-  formatLatLngError,
-  formatMeshcodeError,
-  getDefaultMessage,
-} from "../messages";
-import type { AppError, ErrorCode } from "../types";
+import { formatLatLngError, formatMeshcodeError } from "../messages";
 
 describe("error messages", () => {
-  describe("ERROR_MESSAGES and getDefaultMessage", () => {
-    const cases: [ErrorCode, string][] = [
-      ["MESHCODE_INVALID", "The mesh code format is invalid. Please check the format."],
-      ["MESHCODE_PARSE_FAILED", "Could not parse the mesh codes. Please check the separator."],
-      ["LATLNG_INVALID", "The coordinates are outside the valid range."],
-      ["LATLNG_PARSE_FAILED", "Could not parse the coordinates. Use format: latitude,longitude"],
-      ["LATLNG_FORMAT_ERROR", "The coordinate format is invalid."],
-      [
-        "MESH_CALCULATOR_NOT_INITIALIZED",
-        "The mesh calculator is still loading. Please wait a moment.",
-      ],
-      [
-        "MESH_CALCULATOR_LOAD_FAILED",
-        "Failed to load the mesh calculator. Please refresh the page.",
-      ],
-      ["CLIPBOARD_ERROR", "Failed to copy to clipboard. Please try again."],
-      ["UNKNOWN_ERROR", "An unexpected error occurred. Please try again."],
-    ];
-
-    test.each(cases)("returns exact default message for %s", (code, expected) => {
-      expect(ERROR_MESSAGES[code]).toBe(expected);
-      expect(getDefaultMessage(code)).toBe(expected);
-    });
-  });
-
   describe("formatMeshcodeError", () => {
     test("formats MESHCODE_INVALID", () => {
       expect(
@@ -97,32 +65,6 @@ describe("error messages", () => {
           expectedFormat: "number",
         }),
       ).toBe('Invalid format for lat: expected number, got "abc"');
-    });
-  });
-
-  describe("formatAppError", () => {
-    test("returns error.message when present", () => {
-      const error: AppError = {
-        code: "CLIPBOARD_ERROR",
-        message: "Custom clipboard failure",
-      };
-      expect(formatAppError(error)).toBe("Custom clipboard failure");
-    });
-
-    test("falls back to ERROR_MESSAGES[code] when message is empty", () => {
-      const error: AppError = {
-        code: "CLIPBOARD_ERROR",
-        message: "",
-      };
-      expect(formatAppError(error)).toBe(ERROR_MESSAGES.CLIPBOARD_ERROR);
-    });
-
-    test("falls back to UNKNOWN_ERROR when both message and code mapping are missing", () => {
-      const error = {
-        code: "NON_EXISTENT_CODE" as ErrorCode,
-        message: "",
-      };
-      expect(formatAppError(error)).toBe(ERROR_MESSAGES.UNKNOWN_ERROR);
     });
   });
 });

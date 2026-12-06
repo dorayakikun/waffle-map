@@ -39,33 +39,20 @@ const repoRoot =
     ? input.cwd
     : fallbackRoot;
 
-const checks = [
-  ["check:docs", join(repoRoot, "scripts", "check-docs-sync.mjs")],
-  ["check:comments", join(repoRoot, "scripts", "check-no-comments.mjs")],
-  ["check:tooling", join(repoRoot, "scripts", "check-tooling-coverage.mjs")],
-];
+const result = spawnSync(process.execPath, [join(scriptDir, "run-checks.mjs")], {
+  cwd: repoRoot,
+  encoding: "utf8",
+});
 
-const failures = [];
-for (const [label, scriptPath] of checks) {
-  if (!existsSync(scriptPath)) continue;
-  const result = spawnSync(process.execPath, [scriptPath], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
-  if (result.status !== 0) {
-    const detail = `${result.stderr || ""}${result.stdout || ""}`.trim();
-    failures.push(`[npm run ${label}]\n${detail}`);
-  }
-}
-
-if (failures.length === 0) {
+if (result.status === 0) {
   allowStop();
 }
 
+const detail = `${result.stderr || ""}${result.stdout || ""}`.trim();
 const reason = [
-  "Automated workspace checks failed. Fix the issues below and verify with `npm run check:docs && npm run check:comments && npm run check:tooling` before finishing:",
+  "Automated workspace checks failed. Fix the issues below and verify with `npm run check:all` before finishing:",
   "",
-  ...failures,
+  detail,
 ].join("\n");
 
 if (format === "agy") {

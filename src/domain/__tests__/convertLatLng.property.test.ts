@@ -12,7 +12,7 @@ import {
   convertLatLngToTokyoIfNeeded,
   convertLatLngToWGS84,
   convertLatLngToWGS84IfNeeded,
-  createLatLng,
+  safeCreateLatLng,
 } from "../convertLatLng";
 
 const latLngArbitrary = fc.record({
@@ -129,7 +129,7 @@ describe("convertLatLng property-based tests", () => {
     });
   });
 
-  describe("createLatLng parsing", () => {
+  describe("safeCreateLatLng parsing", () => {
     test("parses valid degree coordinates correctly", () => {
       fc.assert(
         fc.property(
@@ -140,13 +140,11 @@ describe("convertLatLng property-based tests", () => {
             const lngStr = lng.toFixed(10).replace(/\.?0+$/, "");
             const input = `${latStr},${lngStr}`;
 
-            try {
-              const result = createLatLng(input, "degree");
-
-              return Math.abs(result.lat - lat) < 1e-9 && Math.abs(result.lng - lng) < 1e-9;
-            } catch {
-              return true;
-            }
+            const result = safeCreateLatLng(input, "degree");
+            if (result.isErr()) return true;
+            return (
+              Math.abs(result.value.lat - lat) < 1e-9 && Math.abs(result.value.lng - lng) < 1e-9
+            );
           },
         ),
         { numRuns: 500 },
@@ -162,27 +160,27 @@ describe("convertLatLng property-based tests", () => {
           spacesArb,
           (lat, lng, spaces) => {
             const input = `${spaces}${lat}${spaces},${spaces}${lng}${spaces}`;
-            const result = createLatLng(input, "degree");
-            return result.lat === lat && result.lng === lng;
+            const result = safeCreateLatLng(input, "degree");
+            return result.isOk() && result.value.lat === lat && result.value.lng === lng;
           },
         ),
       );
     });
 
-    test("throws on invalid format (no comma)", () => {
+    test("returns an error on invalid format (no comma)", () => {
       fc.assert(
         fc.property(fc.double({ min: -90, max: 90, noNaN: true }), (lat) => {
-          try {
-            createLatLng(lat.toString(), "degree");
-            return false;
-          } catch (e) {
-            return e instanceof Error && e.message.includes("Expected: lat,lng");
-          }
+          const result = safeCreateLatLng(lat.toString(), "degree");
+          return (
+            result.isErr() &&
+            result.error.code === "LATLNG_FORMAT_ERROR" &&
+            result.error.expectedFormat === "lat,lng"
+          );
         }),
       );
     });
 
-    test("throws on non-numeric values", () => {
+    test("returns an error on non-numeric values", () => {
       const nonNumericArb = fc.constantFrom(
         "abc",
         "1.2.3",
@@ -197,12 +195,12 @@ describe("convertLatLng property-based tests", () => {
       );
       fc.assert(
         fc.property(nonNumericArb, fc.integer({ min: -180, max: 180 }), (invalidLat, lng) => {
-          try {
-            createLatLng(`${invalidLat},${lng}`, "degree");
-            return false;
-          } catch (e) {
-            return e instanceof Error && e.message.includes("Only numbers are acceptable");
-          }
+          const result = safeCreateLatLng(`${invalidLat},${lng}`, "degree");
+          return (
+            result.isErr() &&
+            result.error.code === "LATLNG_FORMAT_ERROR" &&
+            result.error.field === "lat"
+          );
         }),
         { numRuns: 100 },
       );
