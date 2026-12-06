@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.17",
-    "@astryxdesign/theme-neutral": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.19",
     "@resvg/resvg-js": "^2.6.2",
     "@stylexjs/stylex": "0.19.2",
     "leaflet": "^1.9.4",
