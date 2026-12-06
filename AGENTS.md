@@ -11,7 +11,7 @@ Waffle Map is a Japanese mesh code visualization tool built with React 19 and Le
 1. **Keep documentation in sync with code**:
    - `AGENTS.md` is the single source of truth for agent instructions (`CLAUDE.md` imports `@AGENTS.md`).
    - Whenever you add, rename, move, or remove directories, stores, Netlify functions, npm scripts, config values (dev port, Node version, homepage), or major dependencies, update `AGENTS.md` (and `README.md` for user-facing changes) in the same change.
-   - Always run `npm run check:docs`, `npm run check:comments`, and `npm run check:tooling` before finishing a task (also enforced automatically via Stop hooks in `.agents/hooks.json`, `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and in CI).
+   - Always run `npm run check:all` before finishing a task (also enforced automatically via Stop hooks in `.agents/hooks.json`, `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and in CI). `check:all` runs every `scripts/check-*.mjs` file and every file in `scripts/checks/`.
 2. **Code comment policy**:
    - Do not add explanatory, inline, JSDoc, JSX, or CSS comments to source code (avoid injecting unnecessary context into AI sessions).
    - Only license headers (e.g. MIT / author) and functionally required toolchain directives (`#!/usr/bin/env node`, `/// <reference ... />`, `/* @vite-ignore */`) are allowed.
@@ -39,6 +39,7 @@ npm run check              # Run Biome lint & format with auto-fix
 npm run check:docs         # Verify AGENTS.md, CLAUDE.md, and README.md stay in sync with code
 npm run check:comments     # Verify source files contain no explanatory code comments
 npm run check:tooling      # Verify Biome and tsc cover every TS and mjs file
+npm run check:all          # Run every scripts/check-*.mjs and scripts/checks/*.mjs file
 ```
 
 ## Architecture
@@ -81,11 +82,13 @@ netlify/
 └── functions/            # Dynamic OGP PNG endpoint (/api/og -> og.ts)
 
 scripts/
-├── agent-stop-hook.mjs   # Shared Stop hook runner for agy, Claude Code, Codex, and Cursor
-├── check-docs-sync.mjs       # Automated docs-vs-code consistency check
-├── check-no-comments.mjs     # Automated source code comment policy check
+├── agent-stop-hook.mjs        # Shared Stop hook runner for agy, Claude Code, Codex, and Cursor
+├── check-docs-sync.mjs        # Automated docs-vs-code consistency check
+├── check-no-comments.mjs      # Automated source code comment policy check
 ├── check-tooling-coverage.mjs # Biome and tsc must see every TS and mjs file
-└── mutator.mjs           # Diff-driven in-memory Oxc mutation test runner
+├── run-checks.mjs             # Runs scripts/check-*.mjs and scripts/checks/*.mjs
+├── checks/                    # One check per file; adding a file registers it
+└── mutator.mjs                # Diff-driven in-memory Oxc mutation test runner
 
 e2e/
 └── tests/                # Playwright E2E tests
