@@ -51,36 +51,31 @@ test.describe("Marker Input", () => {
     await expect(markers).toHaveCount(1);
   });
 
-  test("should display input and buttons in two rows (stacked layout)", async ({
-    waffleMap,
-  }) => {
+  test("should display input and buttons in two rows (stacked layout)", async ({ waffleMap }) => {
     const inputBox = await waffleMap.markerInput.boundingBox();
-    expect(inputBox).not.toBeNull();
-
     const putButtonBox = await waffleMap.putMarkerButton.boundingBox();
+    expect(inputBox).not.toBeNull();
     expect(putButtonBox).not.toBeNull();
+    if (inputBox === null || putButtonBox === null) return;
 
-    expect(putButtonBox!.y).toBeGreaterThan(inputBox!.y + inputBox!.height - 10);
+    expect(putButtonBox.y).toBeGreaterThan(inputBox.y + inputBox.height - 10);
   });
 
-  test("should have Put and Remove buttons on the same row", async ({
-    waffleMap,
-  }) => {
+  test("should have Put and Remove buttons on the same row", async ({ waffleMap }) => {
     const putButtonBox = await waffleMap.putMarkerButton.boundingBox();
-    expect(putButtonBox).not.toBeNull();
-
     const removeButtonBox = await waffleMap.removeMarkersButton.boundingBox();
+    expect(putButtonBox).not.toBeNull();
     expect(removeButtonBox).not.toBeNull();
+    if (putButtonBox === null || removeButtonBox === null) return;
 
-    expect(Math.abs(putButtonBox!.y - removeButtonBox!.y)).toBeLessThan(5);
+    expect(Math.abs(putButtonBox.y - removeButtonBox.y)).toBeLessThan(5);
   });
 
-  test("should have full-width input in stacked layout", async ({
-    waffleMap,
-  }) => {
+  test("should have full-width input in stacked layout", async ({ waffleMap }) => {
     const inputBox = await waffleMap.markerInput.boundingBox();
     expect(inputBox).not.toBeNull();
+    if (inputBox === null) return;
 
-    expect(inputBox!.width).toBeGreaterThan(100);
+    expect(inputBox.width).toBeGreaterThan(100);
   });
 });

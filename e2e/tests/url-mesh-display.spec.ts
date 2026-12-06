@@ -1,5 +1,5 @@
-import { expect, test } from "../fixtures/test-fixtures";
 import { MESH_COLORS } from "../../src/theme/constants";
+import { expect, test } from "../fixtures/test-fixtures";
 
 test.describe("URL Mesh Display", () => {
   test("should display mesh when navigating to URL with comma-separated meshcodes", async ({
@@ -26,9 +26,7 @@ test.describe("URL Mesh Display", () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test("should populate input field with meshcodes from URL", async ({
-    waffleMap,
-  }) => {
+  test("should populate input field with meshcodes from URL", async ({ waffleMap }) => {
     await waffleMap.page.goto("/5339-35-97,5339-35-98/");
     await waffleMap.mapContainer.waitFor({ state: "visible" });
     await waffleMap.page.waitForTimeout(500);
@@ -38,9 +36,7 @@ test.describe("URL Mesh Display", () => {
     await expect(waffleMap.meshCodeInput).toHaveValue("5339-35-97,5339-35-98");
   });
 
-  test("should set separator based on URL format (comma)", async ({
-    waffleMap,
-  }) => {
+  test("should set separator based on URL format (comma)", async ({ waffleMap }) => {
     await waffleMap.page.goto("/5339-35-97,5339-35-98/");
     await waffleMap.mapContainer.waitFor({ state: "visible" });
     await waffleMap.page.waitForTimeout(500);
@@ -50,9 +46,7 @@ test.describe("URL Mesh Display", () => {
     await expect(waffleMap.separatorSelect).toHaveValue(",");
   });
 
-  test("should set separator based on URL format (dot)", async ({
-    waffleMap,
-  }) => {
+  test("should set separator based on URL format (dot)", async ({ waffleMap }) => {
     await waffleMap.page.goto("/5339-35-97.5339-35-98/");
     await waffleMap.mapContainer.waitFor({ state: "visible" });
     await waffleMap.page.waitForTimeout(500);
@@ -72,9 +66,7 @@ test.describe("URL Mesh Display", () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test("should work normally when navigating to root URL", async ({
-    waffleMap,
-  }) => {
+  test("should work normally when navigating to root URL", async ({ waffleMap }) => {
     await waffleMap.goto();
 
     await expect(waffleMap.mapContainer).toBeVisible();

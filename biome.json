@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**/src/**/*.ts", "**/src/**/*.tsx", "!**/node_modules", "!**/dist", "!**/public"]
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mjs",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/public",
+      "!**/coverage",
+      "!**/playwright-report"
+    ]
   },
   "formatter": {
     "enabled": true,

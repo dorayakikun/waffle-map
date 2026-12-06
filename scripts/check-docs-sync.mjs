@@ -42,7 +42,9 @@ const nodeVersion = read(".node-version").trim();
 const miseToml = read("mise.toml");
 
 if (claudeMd.trim() !== "@AGENTS.md") {
-  errors.push('CLAUDE.md must import "@AGENTS.md" as its sole content to keep a single source of truth.');
+  errors.push(
+    'CLAUDE.md must import "@AGENTS.md" as its sole content to keep a single source of truth.',
+  );
 }
 
 for (const hookConfig of [
@@ -56,7 +58,9 @@ for (const hookConfig of [
   try {
     JSON.parse(raw);
   } catch (err) {
-    errors.push(`${hookConfig} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+    errors.push(
+      `${hookConfig} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
 }
 
@@ -172,7 +176,9 @@ if (enginesNode) {
 
 const miseNodeMatch = miseToml.match(/node\s*=\s*"([^"]+)"/);
 if (miseNodeMatch && miseNodeMatch[1] !== nodeVersion) {
-  errors.push(`.node-version (${nodeVersion}) and mise.toml (${miseNodeMatch[1]}) disagree on Node version.`);
+  errors.push(
+    `.node-version (${nodeVersion}) and mise.toml (${miseNodeMatch[1]}) disagree on Node version.`,
+  );
 }
 
 if (pkg.homepage) {
@@ -209,9 +215,13 @@ for (const [depName, regex] of versionChecks) {
   ]) {
     const match = content.match(regex);
     if (!match) {
-      errors.push(`${docName} is missing major version mention for "${depName}" (expected v${expected}).`);
+      errors.push(
+        `${docName} is missing major version mention for "${depName}" (expected v${expected}).`,
+      );
     } else if (match[1] !== expected) {
-      errors.push(`${docName} mentions "${depName}" v${match[1]}, but package.json has v${expected}.`);
+      errors.push(
+        `${docName} mentions "${depName}" v${match[1]}, but package.json has v${expected}.`,
+      );
     }
   }
 }

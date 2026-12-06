@@ -15,6 +15,13 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "e2e",
+    "netlify",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

@@ -69,7 +69,9 @@ for (const file of files.filter((f) => f.endsWith(".css"))) {
 }
 
 if (violations.length > 0) {
-  console.error("Code comment check failed (only license headers and required directives are allowed):");
+  console.error(
+    "Code comment check failed (only license headers and required directives are allowed):",
+  );
   for (const v of violations) {
     console.error(`  - ${v}`);
   }

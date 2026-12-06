@@ -21,9 +21,7 @@ test.describe("Coordinate Popup", () => {
     await expect(popup).toContainText("Scales");
   });
 
-  test("should display mesh codes for different scales", async ({
-    waffleMap,
-  }) => {
+  test("should display mesh codes for different scales", async ({ waffleMap }) => {
     await waffleMap.rightClickOnMap(400, 300);
     await waffleMap.waitForPopup();
 
@@ -41,30 +39,22 @@ test.describe("Coordinate Popup", () => {
     await expect(popup).not.toBeVisible();
   });
 
-  test("should display copy buttons for coordinate info", async ({
-    waffleMap,
-  }) => {
+  test("should display copy buttons for coordinate info", async ({ waffleMap }) => {
     await waffleMap.rightClickOnMap(400, 300);
     await waffleMap.waitForPopup();
 
-    const copyButtons = waffleMap.page.locator(
-      '[aria-label="Copy to clipboard"]',
-    );
+    const copyButtons = waffleMap.page.locator('[aria-label="Copy to clipboard"]');
     await expect(copyButtons.first()).toBeVisible();
 
     const count = await copyButtons.count();
     expect(count).toBeGreaterThan(1);
   });
 
-  test("should show check icon after clicking copy button", async ({
-    waffleMap,
-  }) => {
+  test("should show check icon after clicking copy button", async ({ waffleMap }) => {
     await waffleMap.rightClickOnMap(400, 300);
     await waffleMap.waitForPopup();
 
-    const copyButton = waffleMap.page
-      .locator('[aria-label="Copy to clipboard"]')
-      .first();
+    const copyButton = waffleMap.page.locator('[aria-label="Copy to clipboard"]').first();
     await copyButton.click();
 
     await waffleMap.page.waitForTimeout(100);
@@ -75,18 +65,14 @@ test.describe("Coordinate Popup", () => {
     await expect(svgIcon).toBeVisible();
   });
 
-  test("should have copy button for position description", async ({
-    waffleMap,
-  }) => {
+  test("should have copy button for position description", async ({ waffleMap }) => {
     await waffleMap.rightClickOnMap(400, 300);
     await waffleMap.waitForPopup();
 
     const popup = waffleMap.page.locator(".leaflet-popup-content");
     await expect(popup).toContainText("position:");
 
-    const firstCopyButton = waffleMap.page
-      .locator('[aria-label="Copy to clipboard"]')
-      .first();
+    const firstCopyButton = waffleMap.page.locator('[aria-label="Copy to clipboard"]').first();
     await expect(firstCopyButton).toBeVisible();
   });
 });

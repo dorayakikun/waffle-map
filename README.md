@@ -137,6 +137,7 @@ $ npm run fmt:check           # Check formatting with Biome
 $ npm run check               # Run Biome lint & format with auto-fix
 $ npm run check:docs          # Verify AGENTS.md, CLAUDE.md, and README.md stay in sync with code
 $ npm run check:comments      # Verify source files contain no explanatory code comments
+$ npm run check:tooling       # Verify Biome and tsc cover every TS and mjs file
 $ npm run typecheck           # Type checking with TypeScript
 ```
 
