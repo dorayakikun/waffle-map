@@ -24,12 +24,8 @@ jobs:
         run: npm run lint
       - name: Check format
         run: npm run fmt:check
-      - name: Check docs sync
-        run: npm run check:docs
-      - name: Check no comments
-        run: npm run check:comments
-      - name: Check tooling coverage
-        run: npm run check:tooling
+      - name: Check workspace
+        run: npm run check:all
       - name: Type check
         run: npm run typecheck
       - name: Test
