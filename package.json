@@ -20,7 +20,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "test:property": "vitest --run src/domain/__tests__/*.property.test.ts",
+    "test:property": "vitest run property.test.ts",
     "test:mutation": "node scripts/mutator.mjs",
     "test:mutation:diff": "node scripts/mutator.mjs --since origin/main",
     "test:e2e": "playwright test",

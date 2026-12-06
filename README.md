@@ -122,7 +122,7 @@ $ npm test                    # Run unit tests in watch mode
 $ npm test -- --run           # Run unit tests once
 $ npm run test:ui             # Run unit tests with Vitest UI
 $ npm run test:coverage       # Generate test coverage report
-$ npm run test:property       # Run property-based tests (fast-check)
+$ npm run test:property       # Run every *.property.test.ts file (fast-check)
 $ npm run test:mutation       # Run in-memory Oxc mutation tests (cached)
 $ npm run test:mutation:diff  # Run diff-driven mutation tests (--since origin/main)
 $ npm run test:e2e            # Run Playwright E2E tests
