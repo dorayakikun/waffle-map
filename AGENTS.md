@@ -27,7 +27,7 @@ Waffle Map is a Japanese mesh code visualization tool built with React 19 and Le
 npm run dev                # Start development server (http://localhost:8080)
 npm run build              # Build for production
 npm test                   # Run unit tests (Vitest 5)
-npm run test:property      # Run property-based tests (fast-check)
+npm run test:property      # Run every *.property.test.ts file (fast-check)
 npm run test:mutation      # Run in-memory Oxc mutation tests (cached)
 npm run test:mutation:diff # Run diff-driven mutation tests (--since origin/main)
 npm run test:e2e           # Run E2E tests (Playwright)
