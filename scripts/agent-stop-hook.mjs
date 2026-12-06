@@ -42,6 +42,7 @@ const repoRoot =
 const checks = [
   ["check:docs", join(repoRoot, "scripts", "check-docs-sync.mjs")],
   ["check:comments", join(repoRoot, "scripts", "check-no-comments.mjs")],
+  ["check:tooling", join(repoRoot, "scripts", "check-tooling-coverage.mjs")],
 ];
 
 const failures = [];
@@ -62,7 +63,7 @@ if (failures.length === 0) {
 }
 
 const reason = [
-  "Automated workspace checks failed. Fix the issues below and verify with `npm run check:docs && npm run check:comments` before finishing:",
+  "Automated workspace checks failed. Fix the issues below and verify with `npm run check:docs && npm run check:comments && npm run check:tooling` before finishing:",
   "",
   ...failures,
 ].join("\n");

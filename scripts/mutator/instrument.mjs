@@ -24,12 +24,7 @@ const LOGICAL_MUTATIONS = {
   "??": ["||"],
 };
 
-const REACT_HOOKS_WITH_DEPS = new Set([
-  "useEffect",
-  "useLayoutEffect",
-  "useCallback",
-  "useMemo",
-]);
+const REACT_HOOKS_WITH_DEPS = new Set(["useEffect", "useLayoutEffect", "useCallback", "useMemo"]);
 
 function sha256(text) {
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
@@ -273,13 +268,7 @@ export function instrumentFile(relPath, code, startId = 1) {
     } else if (node.type === "UnaryExpression" && node.operator === "!") {
       const argSrc = code.slice(node.argument.start, node.argument.end);
       result.push(
-        registerMutant(
-          node,
-          "UnaryOperator",
-          `(${argSrc})`,
-          scopeStack,
-          `${astPath}#un:not`,
-        ),
+        registerMutant(node, "UnaryOperator", `(${argSrc})`, scopeStack, `${astPath}#un:not`),
       );
     } else if (node.type === "Literal" && typeof node.value === "boolean") {
       const flipped = node.value ? "false" : "true";
@@ -289,9 +278,7 @@ export function instrumentFile(relPath, code, startId = 1) {
     } else if (node.type === "Literal" && typeof node.value === "string") {
       if (parent?.type === "ExpressionStatement") return [];
       const replacement = node.value === "" ? '"__mutated__"' : '""';
-      result.push(
-        registerMutant(node, "StringLiteral", replacement, scopeStack, `${astPath}#str`),
-      );
+      result.push(registerMutant(node, "StringLiteral", replacement, scopeStack, `${astPath}#str`));
     } else if (node.type === "ConditionalExpression") {
       const consSrc = code.slice(node.consequent.start, node.consequent.end);
       const altSrc = code.slice(node.alternate.start, node.alternate.end);

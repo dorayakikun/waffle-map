@@ -16,17 +16,13 @@ test.describe("Tile Grid Toggle", () => {
     await expect(waffleMap.tileGridToggle).toBeChecked();
   });
 
-  test("should disable tile debug layer on second toggle", async ({
-    waffleMap,
-  }) => {
+  test("should disable tile debug layer on second toggle", async ({ waffleMap }) => {
     await waffleMap.toggleTileGrid();
     await waffleMap.toggleTileGrid();
     await expect(waffleMap.tileGridToggle).not.toBeChecked();
   });
 
-  test("should display debug information when enabled", async ({
-    waffleMap,
-  }) => {
+  test("should display debug information when enabled", async ({ waffleMap }) => {
     await waffleMap.toggleTileGrid();
     await waffleMap.page.waitForTimeout(500);
 

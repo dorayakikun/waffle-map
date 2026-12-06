@@ -25,9 +25,7 @@ test.describe("Mesh Code Input", () => {
     expect(count).toBeGreaterThan(0);
   });
 
-  test("should display mesh for valid code with commas", async ({
-    waffleMap,
-  }) => {
+  test("should display mesh for valid code with commas", async ({ waffleMap }) => {
     await waffleMap.separatorSelect.selectOption(",");
     await waffleMap.inputMeshCodes("5339-35-97,5339-35-98");
     await waffleMap.page.waitForTimeout(500);
@@ -45,14 +43,12 @@ test.describe("Mesh Code Input", () => {
   });
 
   test("should update placeholder based on separator", async ({ waffleMap }) => {
-    const initialPlaceholder =
-      await waffleMap.meshCodeInput.getAttribute("placeholder");
+    const initialPlaceholder = await waffleMap.meshCodeInput.getAttribute("placeholder");
     expect(initialPlaceholder).toContain(".");
 
     await waffleMap.separatorSelect.selectOption(",");
 
-    const newPlaceholder =
-      await waffleMap.meshCodeInput.getAttribute("placeholder");
+    const newPlaceholder = await waffleMap.meshCodeInput.getAttribute("placeholder");
     expect(newPlaceholder).toContain(",");
   });
 });

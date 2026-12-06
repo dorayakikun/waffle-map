@@ -277,7 +277,9 @@ async function main() {
       }
     }
 
-    console.log(`\n[mutator] Score: ${grandScore.toFixed(2)}% (min: ${opts.minScore}%) in ${elapsedSec}s`);
+    console.log(
+      `\n[mutator] Score: ${grandScore.toFixed(2)}% (min: ${opts.minScore}%) in ${elapsedSec}s`,
+    );
 
     if (grandScore < opts.minScore) {
       console.error(`[mutator] FAILED: score ${grandScore.toFixed(2)}% < ${opts.minScore}%`);

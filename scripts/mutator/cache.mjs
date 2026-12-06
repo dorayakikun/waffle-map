@@ -31,8 +31,7 @@ export function loadCache(cwd) {
     if (parsed?.version === CACHE_VERSION && parsed.entries) {
       return parsed;
     }
-  } catch {
-  }
+  } catch {}
   return { version: CACHE_VERSION, entries: {} };
 }
 
