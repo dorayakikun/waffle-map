@@ -1,7 +1,9 @@
 {
-  "extends": [
-    "config:base",
-    ":timezone(Asia/Tokyo)",
-    ":preserveSemverRanges"
+  "extends": ["config:base", ":timezone(Asia/Tokyo)", ":preserveSemverRanges"],
+  "packageRules": [
+    {
+      "matchPackageNames": ["/^@astryxdesign\\//"],
+      "groupName": "astryxdesign packages"
+    }
   ]
 }
