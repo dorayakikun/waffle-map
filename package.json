@@ -39,7 +39,7 @@
     "node": ">=22.12.0"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "0.7.20",
+    "@astryxdesign/cli": "0.7.23",
     "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
@@ -58,8 +58,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.20",
-    "@astryxdesign/theme-neutral": "0.7.20",
+    "@astryxdesign/core": "0.7.23",
+    "@astryxdesign/theme-neutral": "0.7.23",
     "@resvg/resvg-js": "^2.6.2",
     "@stylexjs/stylex": "0.19.2",
     "leaflet": "^1.9.4",
