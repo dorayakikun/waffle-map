@@ -50,7 +50,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.0",
     "jsdom": "^31.0.1",
     "oxc-parser": "^0.162.0",
     "typescript": "^7.0.2",
