@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { generateMeshcodesUrl, parseMeshcodesFromUrl } from "../meshcodeUrl";
 
 describe("meshcodeUrl property-based tests", () => {
@@ -13,8 +13,8 @@ describe("meshcodeUrl property-based tests", () => {
   const separatorArb = fc.constantFrom(",", ".");
 
   describe("reversibility", () => {
-    test("generate → parse restores original meshcodes (multiple meshcodes)", () => {
-      fc.assert(
+    test("generate → parse restores original meshcodes (multiple meshcodes)", async () => {
+      await fc.assert(
         fc.property(
           fc.array(meshcodeArb, { minLength: 2, maxLength: 10 }),
           separatorArb,
@@ -33,8 +33,8 @@ describe("meshcodeUrl property-based tests", () => {
       );
     });
 
-    test("single meshcode roundtrip preserves meshcode value", () => {
-      fc.assert(
+    test("single meshcode roundtrip preserves meshcode value", async () => {
+      await fc.assert(
         fc.property(meshcodeArb, separatorArb, (meshcode, separator) => {
           const url = generateMeshcodesUrl([meshcode], separator);
           const result = parseMeshcodesFromUrl(url);
@@ -47,8 +47,8 @@ describe("meshcodeUrl property-based tests", () => {
   });
 
   describe("separator detection", () => {
-    test("comma URLs are detected as comma-separated", () => {
-      fc.assert(
+    test("comma URLs are detected as comma-separated", async () => {
+      await fc.assert(
         fc.property(fc.array(meshcodeArb, { minLength: 2, maxLength: 5 }), (meshcodes) => {
           const url = `/${meshcodes.join(",")}/`;
           return parseMeshcodesFromUrl(url).separator === ",";
@@ -57,8 +57,8 @@ describe("meshcodeUrl property-based tests", () => {
       );
     });
 
-    test("dot URLs are detected as dot-separated", () => {
-      fc.assert(
+    test("dot URLs are detected as dot-separated", async () => {
+      await fc.assert(
         fc.property(fc.array(meshcodeArb, { minLength: 2, maxLength: 5 }), (meshcodes) => {
           const url = `/${meshcodes.join(".")}/`;
           return parseMeshcodesFromUrl(url).separator === ".";
@@ -69,8 +69,8 @@ describe("meshcodeUrl property-based tests", () => {
   });
 
   describe("URL structure", () => {
-    test("generated URLs always start and end with slash", () => {
-      fc.assert(
+    test("generated URLs always start and end with slash", async () => {
+      await fc.assert(
         fc.property(
           fc.array(meshcodeArb, { minLength: 1, maxLength: 5 }),
           separatorArb,
@@ -83,8 +83,8 @@ describe("meshcodeUrl property-based tests", () => {
       );
     });
 
-    test("generated URL length is proportional to meshcode count", () => {
-      fc.assert(
+    test("generated URL length is proportional to meshcode count", async () => {
+      await fc.assert(
         fc.property(
           fc.array(meshcodeArb, { minLength: 1, maxLength: 10 }),
           separatorArb,
@@ -101,8 +101,8 @@ describe("meshcodeUrl property-based tests", () => {
   });
 
   describe("meshcode preservation", () => {
-    test("meshcode order is preserved", () => {
-      fc.assert(
+    test("meshcode order is preserved", async () => {
+      await fc.assert(
         fc.property(
           fc.array(meshcodeArb, { minLength: 2, maxLength: 10 }),
           separatorArb,
@@ -122,8 +122,8 @@ describe("meshcodeUrl property-based tests", () => {
       );
     });
 
-    test("meshcode count is preserved", () => {
-      fc.assert(
+    test("meshcode count is preserved", async () => {
+      await fc.assert(
         fc.property(
           fc.array(meshcodeArb, { minLength: 1, maxLength: 10 }),
           separatorArb,
@@ -140,8 +140,8 @@ describe("meshcodeUrl property-based tests", () => {
   });
 
   describe("empty input handling", () => {
-    test("empty array always produces root URL", () => {
-      fc.assert(
+    test("empty array always produces root URL", async () => {
+      await fc.assert(
         fc.property(separatorArb, (separator) => {
           return generateMeshcodesUrl([], separator) === "/";
         }),

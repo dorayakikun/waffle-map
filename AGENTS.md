@@ -103,7 +103,7 @@ e2e/
 - **Lucide React v1** for icons
 - **Zustand v5** for state management
 - **Vite 8** for build tooling (dev server on port `8080`, includes local OGP preview middleware)
-- **Vitest 5** + **fast-check v4** + custom Oxc diff-driven mutation runner (`scripts/mutator.mjs`)
+- **Vitest 5** + **fast-check v5** + custom Oxc diff-driven mutation runner (`scripts/mutator.mjs`)
 - **Playwright** for E2E testing
 - **Biome v2** for linting/formatting
 - **Netlify** for hosting (`netlify.toml`, `public/_redirects`, Netlify Functions & Edge Functions with `@resvg/resvg-js`)

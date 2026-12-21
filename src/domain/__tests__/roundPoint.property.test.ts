@@ -12,8 +12,8 @@ describe("round property-based tests", () => {
   });
 
   describe("Monotonicity", () => {
-    test("preserves ordering: a <= b => round(a, p) <= round(b, p)", () => {
-      fc.assert(
+    test("preserves ordering: a <= b => round(a, p) <= round(b, p)", async () => {
+      await fc.assert(
         fc.property(finiteNumber, finiteNumber, validPlace, (a, b, place) => {
           const [min, max] = a <= b ? [a, b] : [b, a];
           return round(min, place) <= round(max, place);
@@ -24,8 +24,8 @@ describe("round property-based tests", () => {
   });
 
   describe("Ceiling behavior", () => {
-    test("result is always >= input (ceiling rounds up)", () => {
-      fc.assert(
+    test("result is always >= input (ceiling rounds up)", async () => {
+      await fc.assert(
         fc.property(finiteNumber, validPlace, (n, place) => {
           return round(n, place) >= n;
         }),
@@ -35,8 +35,8 @@ describe("round property-based tests", () => {
   });
 
   describe("Idempotency", () => {
-    test("round(round(n, p), p) approximately equals round(n, p)", () => {
-      fc.assert(
+    test("round(round(n, p), p) approximately equals round(n, p)", async () => {
+      await fc.assert(
         fc.property(finiteNumber, validPlace, (n, place) => {
           const once = round(n, place);
           const twice = round(once, place);
@@ -50,8 +50,8 @@ describe("round property-based tests", () => {
   });
 
   describe("Precision bound", () => {
-    test("result has at most 'place' decimal digits", () => {
-      fc.assert(
+    test("result has at most 'place' decimal digits", async () => {
+      await fc.assert(
         fc.property(finiteNumber, validPlace, (n, place) => {
           const result = round(n, place);
           const ep = 10 ** place;
@@ -66,8 +66,8 @@ describe("round property-based tests", () => {
   });
 
   describe("Error handling", () => {
-    test("throws for place < 1", () => {
-      fc.assert(
+    test("throws for place < 1", async () => {
+      await fc.assert(
         fc.property(finiteNumber, fc.integer({ min: -100, max: 0 }), (n, invalidPlace) => {
           try {
             round(n, invalidPlace);

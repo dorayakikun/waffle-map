@@ -62,7 +62,7 @@ Shared mesh URLs automatically serve dynamically generated `1200×630` Open Grap
 
 ### Build, Testing & Code Quality
 - **Build Tool**: [Vite](https://vitejs.dev/) v8
-- **Unit & Property Testing**: [Vitest](https://vitest.dev/) v5 + [fast-check](https://fast-check.dev/) v4
+- **Unit & Property Testing**: [Vitest](https://vitest.dev/) v5 + [fast-check](https://fast-check.dev/) v5
 - **Mutation Testing**: Custom diff-driven in-memory [Oxc](https://oxc.rs/) mutation runner (`scripts/mutator.mjs`)
 - **E2E Testing**: [Playwright](https://playwright.dev/)
 - **Linter & Formatter**: [Biome](https://biomejs.dev/) v2
