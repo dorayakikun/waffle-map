@@ -35,8 +35,8 @@ const boundsArbitrary = fc
 
 describe("convertLatLng property-based tests", () => {
   describe("Tokyo/WGS84 conversion reversibility", () => {
-    test("WGS84(Tokyo(x)) approximately equals x", () => {
-      fc.assert(
+    test("WGS84(Tokyo(x)) approximately equals x", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const tokyo = convertLatLngToTokyo(latLng);
           const backToWGS84 = convertLatLngToWGS84(tokyo);
@@ -51,8 +51,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("Tokyo(WGS84(x)) approximately equals x", () => {
-      fc.assert(
+    test("Tokyo(WGS84(x)) approximately equals x", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const wgs84 = convertLatLngToWGS84(latLng);
           const backToTokyo = convertLatLngToTokyo(wgs84);
@@ -69,8 +69,8 @@ describe("convertLatLng property-based tests", () => {
   });
 
   describe("Millisecond conversion", () => {
-    test("correctly scales by 3600000 and truncates", () => {
-      fc.assert(
+    test("correctly scales by 3600000 and truncates", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const millisec = convertLatLngToMillisec(latLng);
           return (
@@ -81,8 +81,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("produces integer values", () => {
-      fc.assert(
+    test("produces integer values", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const millisec = convertLatLngToMillisec(latLng);
           return Number.isInteger(millisec.lat) && Number.isInteger(millisec.lng);
@@ -92,8 +92,8 @@ describe("convertLatLng property-based tests", () => {
   });
 
   describe("Bounds conversion preserves structure", () => {
-    test("Tokyo conversion preserves leftTop.lat > rightBottom.lat relationship", () => {
-      fc.assert(
+    test("Tokyo conversion preserves leftTop.lat > rightBottom.lat relationship", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const converted = convertBoundsToTokyo(bounds);
           return converted.leftTop.lat > converted.rightBottom.lat;
@@ -101,8 +101,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("WGS84 conversion preserves leftTop.lat > rightBottom.lat relationship", () => {
-      fc.assert(
+    test("WGS84 conversion preserves leftTop.lat > rightBottom.lat relationship", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const converted = convertBoundsToWGS84(bounds);
           return converted.leftTop.lat > converted.rightBottom.lat;
@@ -110,8 +110,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("Millisec conversion preserves leftTop.lat > rightBottom.lat relationship", () => {
-      fc.assert(
+    test("Millisec conversion preserves leftTop.lat > rightBottom.lat relationship", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const converted = convertBoundsToMillisec(bounds);
           return converted.leftTop.lat > converted.rightBottom.lat;
@@ -119,8 +119,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("Tokyo conversion preserves leftTop.lng < rightBottom.lng relationship", () => {
-      fc.assert(
+    test("Tokyo conversion preserves leftTop.lng < rightBottom.lng relationship", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const converted = convertBoundsToTokyo(bounds);
           return converted.leftTop.lng < converted.rightBottom.lng;
@@ -130,8 +130,8 @@ describe("convertLatLng property-based tests", () => {
   });
 
   describe("safeCreateLatLng parsing", () => {
-    test("parses valid degree coordinates correctly", () => {
-      fc.assert(
+    test("parses valid degree coordinates correctly", async () => {
+      await fc.assert(
         fc.property(
           fc.double({ min: -90, max: 90, noNaN: true, noDefaultInfinity: true }),
           fc.double({ min: -180, max: 180, noNaN: true, noDefaultInfinity: true }),
@@ -151,9 +151,9 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("handles whitespace around coordinates", () => {
+    test("handles whitespace around coordinates", async () => {
       const spacesArb = fc.constantFrom("", " ", "  ", "   ");
-      fc.assert(
+      await fc.assert(
         fc.property(
           fc.integer({ min: -90, max: 90 }),
           fc.integer({ min: -180, max: 180 }),
@@ -167,8 +167,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("returns an error on invalid format (no comma)", () => {
-      fc.assert(
+    test("returns an error on invalid format (no comma)", async () => {
+      await fc.assert(
         fc.property(fc.double({ min: -90, max: 90, noNaN: true }), (lat) => {
           const result = safeCreateLatLng(lat.toString(), "degree");
           return (
@@ -180,7 +180,7 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("returns an error on non-numeric values", () => {
+    test("returns an error on non-numeric values", async () => {
       const nonNumericArb = fc.constantFrom(
         "abc",
         "1.2.3",
@@ -193,7 +193,7 @@ describe("convertLatLng property-based tests", () => {
         "5.",
         "hello",
       );
-      fc.assert(
+      await fc.assert(
         fc.property(nonNumericArb, fc.integer({ min: -180, max: 180 }), (invalidLat, lng) => {
           const result = safeCreateLatLng(`${invalidLat},${lng}`, "degree");
           return (
@@ -208,8 +208,8 @@ describe("convertLatLng property-based tests", () => {
   });
 
   describe("IfNeeded functions idempotency", () => {
-    test("TokyoIfNeeded returns unchanged for WGS84 datum", () => {
-      fc.assert(
+    test("TokyoIfNeeded returns unchanged for WGS84 datum", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToTokyoIfNeeded(latLng, "WGS84");
           return result.lat === latLng.lat && result.lng === latLng.lng;
@@ -217,8 +217,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("WGS84IfNeeded returns unchanged for WGS84 datum", () => {
-      fc.assert(
+    test("WGS84IfNeeded returns unchanged for WGS84 datum", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToWGS84IfNeeded(latLng, "WGS84");
           return result.lat === latLng.lat && result.lng === latLng.lng;
@@ -226,8 +226,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("MillisecIfNeeded returns unchanged for degree unit", () => {
-      fc.assert(
+    test("MillisecIfNeeded returns unchanged for degree unit", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToMillisecIfNeeded(latLng, "degree");
           return result.lat === latLng.lat && result.lng === latLng.lng;
@@ -235,8 +235,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("BoundsToTokyoIfNeeded returns unchanged for WGS84 datum", () => {
-      fc.assert(
+    test("BoundsToTokyoIfNeeded returns unchanged for WGS84 datum", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const result = convertBoundsToTokyoIfNeeded(bounds, "WGS84");
           return (
@@ -249,8 +249,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("BoundsToWGS84IfNeeded returns unchanged for WGS84 datum", () => {
-      fc.assert(
+    test("BoundsToWGS84IfNeeded returns unchanged for WGS84 datum", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const result = convertBoundsToWGS84IfNeeded(bounds, "WGS84");
           return (
@@ -263,8 +263,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("BoundsToMillisecIfNeeded returns unchanged for degree unit", () => {
-      fc.assert(
+    test("BoundsToMillisecIfNeeded returns unchanged for degree unit", async () => {
+      await fc.assert(
         fc.property(boundsArbitrary, (bounds) => {
           const result = convertBoundsToMillisecIfNeeded(bounds, "degree");
           return (
@@ -279,8 +279,8 @@ describe("convertLatLng property-based tests", () => {
   });
 
   describe("IfNeeded functions apply conversion when needed", () => {
-    test("TokyoIfNeeded applies conversion for Tokyo datum", () => {
-      fc.assert(
+    test("TokyoIfNeeded applies conversion for Tokyo datum", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToTokyoIfNeeded(latLng, "Tokyo");
           const expected = convertLatLngToTokyo(latLng);
@@ -289,8 +289,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("WGS84IfNeeded applies conversion for Tokyo datum", () => {
-      fc.assert(
+    test("WGS84IfNeeded applies conversion for Tokyo datum", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToWGS84IfNeeded(latLng, "Tokyo");
           const expected = convertLatLngToWGS84(latLng);
@@ -299,8 +299,8 @@ describe("convertLatLng property-based tests", () => {
       );
     });
 
-    test("MillisecIfNeeded applies conversion for millisec unit", () => {
-      fc.assert(
+    test("MillisecIfNeeded applies conversion for millisec unit", async () => {
+      await fc.assert(
         fc.property(latLngArbitrary, (latLng) => {
           const result = convertLatLngToMillisecIfNeeded(latLng, "millisec");
           const expected = convertLatLngToMillisec(latLng);
